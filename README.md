@@ -1,16 +1,15 @@
-# Break the Hash 🔓
+# Break the Hash
 
 A cute, interactive web puzzle game about hash functions. You're a friendly hacker breaking into **HashCorp**, with your robot-blob sidekick **Nibble**. Every level uses a hash with exactly one flaw. You exploit it, HashCorp patches it, and the next level gets a little stronger. By the end you know what a secure password system needs: position-sensitivity, nonlinear scrambling, a long output, unique salts, slow password hashing, and a password that isn't on a list.
 
-| Level | Hash | Challenge | Lesson |
+| Level | Hash | Property attacked | Lesson |
 |---|---|---|---|
-| 0 · The Doorman | first letter | Crack | any matching input gets in |
-| 1 · Letter Sum | sum of letters | Forge | order/position must matter |
-| 2 · Weighted mod 29 | Σ i·cᵢ mod 29 | Crack, Crack, Forge | linear hashes fall to modular inverses |
-| 3 · The Scrambler | first 3 hex of SHA-256 | Mine, Twins | short outputs → brute force; birthday paradox |
-| 4 · The Leak | SHA-256, no salt | Crack | lookup tables crack guessable passwords |
-| 5 · Salt | SHA-256(salt + pw) + slow hash | Crack | salts stop tables; slow hashes stop guessing |
-| Bonus · Rock, Paper, Hash | sha256(move) / sha256(nonce + move) | Crack | commitments need unguessable inputs |
+| 0 · The Doorman | first letter | pre-image | any matching input gets in |
+| 1 · Letter Sum | sum of letters | second pre-image | order/position must matter |
+| 2 · Weighted mod 29 | Σ i·cᵢ mod 29 | pre-image ×2, second pre-image | linear hashes fall to modular inverses |
+| 3 · The Scrambler | first 3 hex of SHA-256 | partial pre-image (mining), collision | short outputs → brute force; birthday paradox |
+| 4 · The Leak | SHA-256, no salt | pre-image (via guessable passwords) | lookup tables crack guessable passwords |
+| 5 · Salt | SHA-256(salt + pw) + slow hash | pre-image (via guessable passwords) | salts stop tables; slow hashes stop guessing |
 
 Everything runs in the browser. There's no backend; progress is saved in `localStorage`.
 
@@ -58,8 +57,8 @@ npx vercel --prod   # deploy to production
 src/lib/hashes.ts        hash + math library (letters, sumHash, weightedMod29, mod, modInverse, sha256Hex, truncHash…)
 src/lib/hashes.test.ts   unit tests (incl. js-sha256 vs WebCrypto crypto.subtle)
 src/components/          Nibble, Hash Machine, level shell, UI kit
-src/content/notes.tsx    Field Notes + glossary
-src/levels/              Level0–Level5, Bonus
+src/content/notes.tsx    Learn more panel content + glossary
+src/levels/              Level0–Level5 (Bonus.tsx is unused, removed from the game)
 src/screens/             title, map, level complete / patch installer, finale + certificate
 ```
 

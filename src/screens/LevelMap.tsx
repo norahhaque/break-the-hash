@@ -7,18 +7,20 @@ import { Says } from '../components/Nibble'
 // Node positions on a 100 × 160 path (percent of the map box), zig-zagging down.
 const POS = [
   [20, 8],
-  [70, 20],
-  [28, 36],
-  [74, 50],
-  [26, 65],
-  [70, 79],
-  [40, 93],
+  [70, 25],
+  [28, 42],
+  [74, 59],
+  [26, 76],
+  [70, 92],
 ]
+
+// The Bonus level (id 6) was removed from the game; its code is kept in src/levels/Bonus.tsx in case it comes back.
+const MAP_LEVELS = LEVELS.filter((l) => l.id !== 6)
 
 export default function LevelMap({ onOpen, onFinale }: { onOpen: (id: number) => void; onFinale: () => void }) {
   const { progress, demo } = useGame()
   const done = progress.completed
-  const next = LEVELS.find((l) => !done.includes(l.id) && isUnlocked(l.id, done, demo))
+  const next = MAP_LEVELS.find((l) => !done.includes(l.id) && isUnlocked(l.id, done, demo))
   const curve = POS.map(([x, y], i) => {
     if (i === 0) return `M ${x} ${y * 1.6}`
     const [px, py] = POS[i - 1]
@@ -32,15 +34,13 @@ export default function LevelMap({ onOpen, onFinale }: { onOpen: (id: number) =>
         <Says mood={done.includes(5) ? 'celebrating' : 'happy'}>
           {done.length === 0
             ? "Here's the HashCorp campus. Start at the front door!"
-            : done.includes(6)
-              ? 'Every hash broken. You are officially terrifying (in a cute way).'
-              : done.includes(5)
-                ? 'You beat HashCorp! A bonus level appeared…'
-                : `Next up: ${next ? next.title : '…'}. Let's go!`}
+            : done.includes(5)
+              ? 'You beat HashCorp! Every hash is broken, and you are officially terrifying (in a cute way).'
+              : `Next up: ${next ? next.title : '…'}. Let's go!`}
         </Says>
         {done.includes(5) && (
           <button type="button" className="btn-soft btn-sm mt-3" onClick={onFinale}>
-            🏅 View certificate
+            View certificate
           </button>
         )}
       </div>
@@ -51,7 +51,7 @@ export default function LevelMap({ onOpen, onFinale }: { onOpen: (id: number) =>
           <path d={curve} fill="none" stroke="#fff" strokeWidth="1.2" strokeDasharray="2 3" strokeLinecap="round" />
         </svg>
         <ol className="absolute inset-0 list-none">
-          {LEVELS.map((l, i) => {
+          {MAP_LEVELS.map((l, i) => {
             const [x, y] = POS[i]
             const unlocked = isUnlocked(l.id, done, demo)
             const complete = done.includes(l.id)
@@ -82,12 +82,7 @@ export default function LevelMap({ onOpen, onFinale }: { onOpen: (id: number) =>
                               : 'bg-white border-lav-500 text-lav-700'
                       }`}
                   >
-                    {!unlocked ? '🔒' : l.id === 6 ? '★' : l.id}
-                    {complete && (
-                      <span className="absolute -top-2 -right-2 text-xl sm:text-2xl" aria-hidden>
-                        ⭐
-                      </span>
-                    )}
+                    {l.id === 6 ? 'B' : l.id}
                     {isNext && (
                       <motion.span
                         className="absolute inset-0 rounded-full border-4 border-lav-500"

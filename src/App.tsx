@@ -1,7 +1,6 @@
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import { MotionConfig, motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { isDemo, useProgress } from './lib/progress'
-import { setSoundEnabled, sfx } from './lib/sound'
 import { Game, type GameCtx } from './components/game'
 import { LegendContent, Modal } from './components/ui'
 import Title from './screens/Title'
@@ -14,7 +13,6 @@ import Level2 from './levels/Level2'
 import Level3 from './levels/Level3'
 import Level4 from './levels/Level4'
 import Level5 from './levels/Level5'
-import Bonus from './levels/Bonus'
 
 type Screen =
   | { kind: 'title' }
@@ -23,7 +21,7 @@ type Screen =
   | { kind: 'complete'; id: number }
   | { kind: 'finale' }
 
-const LEVEL_COMPONENTS = [Level0, Level1, Level2, Level3, Level4, Level5, Bonus]
+const LEVEL_COMPONENTS = [Level0, Level1, Level2, Level3, Level4, Level5]
 
 export default function App() {
   const { progress, update, complete, reset } = useProgress()
@@ -33,13 +31,11 @@ export default function App() {
   const [settings, setSettings] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
 
-  useEffect(() => setSoundEnabled(progress.sound), [progress.sound])
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [screen])
 
   const go = useCallback((s: Screen) => {
-    sfx.click()
     setScreen(s)
   }, [])
 
@@ -82,7 +78,6 @@ export default function App() {
         <LevelComplete
           key={id}
           id={id}
-          onMap={() => go({ kind: 'map' })}
           onNext={() => (id === 5 ? go({ kind: 'finale' }) : id === 6 ? go({ kind: 'map' }) : startLevel(id + 1))}
         />
       )
@@ -105,44 +100,34 @@ export default function App() {
           <header className="mx-auto max-w-6xl px-3 sm:px-5 py-3 flex items-center gap-2">
             <button type="button" onClick={() => go({ kind: 'map' })} className="font-display font-bold text-lg sm:text-xl text-lav-900 mr-auto rounded-xl px-1">
               Break the <span className="text-peach-600">#</span>Hash
-              {demo && <span className="ml-2 chip bg-peach-200 text-peach-800 align-middle">demo</span>}
+              {demo && <span className="ml-2 text-xs font-bold uppercase tracking-wider text-peach-600 align-middle">demo</span>}
             </button>
             {screen.kind !== 'map' && (
-              <button type="button" className="btn-soft btn-sm" onClick={() => go({ kind: 'map' })}>
-                🗺 <span className="hidden sm:inline">Map</span>
+              <button type="button" className="btn-ghost" onClick={() => go({ kind: 'map' })}>
+                Map
               </button>
             )}
-            <button type="button" className="btn-soft btn-sm" onClick={() => setLegend(true)} aria-label="Challenge types legend">
+            <button type="button" className="btn-ghost" onClick={() => setLegend(true)} aria-label="Challenge types legend">
               ?
             </button>
-            <button
-              type="button"
-              className="btn-soft btn-sm"
-              onClick={() => update({ sound: !progress.sound })}
-              aria-pressed={progress.sound}
-              aria-label={progress.sound ? 'Sound on. Click to mute' : 'Sound muted. Click to turn on'}
-            >
-              {progress.sound ? '🔊' : '🔇'}
-            </button>
-            <button type="button" className="btn-soft btn-sm" onClick={() => setSettings(true)} aria-label="Settings">
-              ⚙️
+            <button type="button" className="btn-ghost" onClick={() => setSettings(true)}>
+              Settings
             </button>
           </header>
         )}
 
-        <AnimatePresence mode="wait">
-          <motion.div key={key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-            {body}
-          </motion.div>
-        </AnimatePresence>
+        {/* No exit animation: waiting for the old screen to fade out could get stuck and leave a blank page. */}
+        <motion.div key={key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
+          {body}
+        </motion.div>
 
         {screen.kind === 'title' && (
           <div className="fixed top-3 right-3 flex gap-2">
-            <button type="button" className="btn-soft btn-sm" onClick={() => setLegend(true)} aria-label="Challenge types legend">
+            <button type="button" className="btn-ghost" onClick={() => setLegend(true)} aria-label="Challenge types legend">
               ?
             </button>
-            <button type="button" className="btn-soft btn-sm" onClick={() => setSettings(true)} aria-label="Settings">
-              ⚙️
+            <button type="button" className="btn-ghost" onClick={() => setSettings(true)}>
+              Settings
             </button>
           </div>
         )}
@@ -159,47 +144,19 @@ export default function App() {
           }}
           title="Settings"
         >
-          <div className="space-y-4">
-            <label className="flex items-center justify-between gap-3 rounded-2xl bg-lav-50 px-4 py-3">
-              <span className="font-semibold">Sound effects</span>
-              <input
-                type="checkbox"
-                className="h-5 w-5 accent-lav-700"
-                checked={progress.sound}
-                onChange={(e) => update({ sound: e.target.checked })}
-              />
-            </label>
-            <div className="rounded-2xl bg-peach-100 px-4 py-3">
-              <div className="font-semibold">Reset progress</div>
-              <p className="text-sm text-ink/70 mb-2">Locks every level again and clears your stars.</p>
-              {confirmReset ? (
-                <div className="flex gap-2 flex-wrap">
-                  <button
-                    type="button"
-                    className="btn-peach btn-sm"
-                    onClick={() => {
-                      reset()
-                      setConfirmReset(false)
-                      setSettings(false)
-                      go({ kind: 'title' })
-                    }}
-                  >
-                    Yes, reset everything
-                  </button>
-                  <button type="button" className="btn-soft btn-sm" onClick={() => setConfirmReset(false)}>
-                    Cancel
-                  </button>
-                </div>
-              ) : (
-                <button type="button" className="btn-soft btn-sm" onClick={() => setConfirmReset(true)}>
-                  Reset progress…
-                </button>
-              )}
-            </div>
-            <p className="text-xs text-ink/60">
-              Tip for presenters: add <span className="font-mono">?demo=1</span> to the URL to unlock every level and get a Skip button.
-            </p>
-          </div>
+          <button
+            type="button"
+            className={confirmReset ? 'btn-peach w-full' : 'btn-soft w-full'}
+            onClick={() => {
+              if (!confirmReset) return setConfirmReset(true)
+              reset()
+              setConfirmReset(false)
+              setSettings(false)
+              go({ kind: 'title' })
+            }}
+          >
+            {confirmReset ? 'Click again to reset' : 'Reset progress'}
+          </button>
         </Modal>
       </Game.Provider>
     </MotionConfig>

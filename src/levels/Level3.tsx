@@ -4,16 +4,15 @@ import HashMachine from '../components/HashMachine'
 import LevelShell, { ChallengeCard, Story, type LevelProps } from '../components/LevelShell'
 import { AnswerForm, CountUp, Done, celebrate } from '../components/ui'
 import { bitDiff, clean, hexToBits, randomWord, sha256Hex, truncHash } from '../lib/hashes'
-import { SKINS, type ChallengeType } from '../lib/levels'
+import { SKINS } from '../lib/levels'
 import { emptyLetters } from './common'
-import { sfx } from '../lib/sound'
 
-type Stage = 'intro' | 'mine' | 'twins' | 'done'
+type Stage = 'intro' | 'partial' | 'collision' | 'done'
 
 const HINTS = [
-  "Changing one letter scrambles everything. Algebra won't work anymore.",
-  'Use the auto button.',
-  'In Twins, ANY two matches count. Why would that be faster?',
+  "Changing even one letter scrambles the whole hash, so there's no equation to solve anymore and guessing is the only option.",
+  'Guessing by hand would take forever, so let the auto tool do the guessing for you.',
+  "For a collision any two matching words count, so every new guess has a chance to match any of the guesses before it, which is why it's so much faster.",
 ]
 
 /* ---------------- Avalanche demo ---------------- */
@@ -44,8 +43,8 @@ function Avalanche() {
   const d = bitDiff(ha, hb)
   return (
     <section className="card" aria-label="Avalanche demo">
-      <h2 className="text-xl font-semibold mb-1">🌊 Avalanche demo</h2>
-      <p className="text-sm text-ink/70 mb-3">Change ONE letter and watch all 256 bits of SHA-256. Differing bits are orange.</p>
+      <h2 className="text-xl font-semibold mb-1">Avalanche demo</h2>
+      <p className="text-sm text-ink/70 mb-3">Change just one letter in either box and watch all 256 bits of the SHA-256 hash, the bits that come out different are orange.</p>
       <div className="grid grid-cols-2 gap-2 mb-3">
         <div>
           <label htmlFor={`${id}-a`} className="sr-only">
@@ -68,7 +67,7 @@ function Avalanche() {
         <strong className="text-peach-600">
           <CountUp value={d} duration={0.4} />
         </strong>{' '}
-        of 256 bits differ{clean(a) === clean(b) ? ' (same input!)' : ''}. Roughly half, in a pattern no equation can predict.
+        of 256 bits are different{clean(a) === clean(b) ? ', since both boxes say the same thing' : ''}, which is roughly half, in a pattern that no equation can predict.
       </p>
     </section>
   )
@@ -119,7 +118,6 @@ function Miner({ onMined }: { onMined: (word: string, tries: number, zeros: numb
           setFound({ w, h, tries: n, zeros: z })
           setRunning(false)
           raf.current = null
-          sfx.success()
           onMined(w, n, z)
           return
         }
@@ -134,7 +132,7 @@ function Miner({ onMined }: { onMined: (word: string, tries: number, zeros: numb
   return (
     <div className="rounded-2xl bg-lav-50 border-2 border-lav-200 p-3">
       <div className="flex flex-wrap items-center gap-3 justify-between">
-        <h3 className="font-semibold">⛏️ Auto-Miner</h3>
+        <h3 className="font-semibold">Auto-Miner</h3>
         <div className="flex items-center gap-2">
           <label htmlFor={id} className="text-sm font-semibold whitespace-nowrap">
             Leading zeros: {zeros}
@@ -152,8 +150,8 @@ function Miner({ onMined }: { onMined: (word: string, tries: number, zeros: numb
         </div>
       </div>
       <p className="text-xs text-ink/70 mt-1">
-        Target: hash starts with <span className="font-mono font-bold">{'0'.repeat(zeros)}</span>. Expected ≈{' '}
-        <strong>{(16 ** zeros).toLocaleString()}</strong> tries. Each extra zero = about 16× more work.
+        We want a hash that starts with <span className="font-mono font-bold">{'0'.repeat(zeros)}</span>, which should take
+        around <strong>{(16 ** zeros).toLocaleString()}</strong> tries, and every extra zero makes it about 16 times more work.
       </p>
       <div className="mt-2 flex gap-2 flex-wrap">
         {running ? (
@@ -162,10 +160,10 @@ function Miner({ onMined }: { onMined: (word: string, tries: number, zeros: numb
           </button>
         ) : (
           <button type="button" className="btn-primary btn-sm" onClick={start}>
-            ▶ {found ? 'Mine again' : 'Start mining'}
+            {found ? 'Mine again' : 'Start mining'}
           </button>
         )}
-        <div className="chip bg-white border-2 border-lav-200 text-base">
+        <div className="text-sm text-ink/80">
           Tries: <strong className="font-mono">{tries.toLocaleString()}</strong>
         </div>
       </div>
@@ -185,13 +183,15 @@ function Miner({ onMined }: { onMined: (word: string, tries: number, zeros: numb
       <div aria-live="polite">
         {found && (
           <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="mt-2 rounded-xl bg-mint-100 border-2 border-mint-300 px-3 py-2 text-sm">
-            ⛏️ Block found! <span className="font-mono font-bold">{found.w}</span> →{' '}
+            Found it, <span className="font-mono font-bold">{found.w}</span> →{' '}
             <span className="font-mono">
               <strong>{found.h.slice(0, found.zeros)}</strong>
               {found.h.slice(found.zeros, 16)}…
             </span>{' '}
             after <strong>{found.tries.toLocaleString()}</strong> tries.
-            {found.zeros < 3 && <div className="text-peach-800 font-semibold mt-1">Nice! But the block needs 000. Slide up to 3 zeros.</div>}
+            {found.zeros < 3 && (
+              <div className="text-peach-800 font-semibold mt-1">That works, but the vault needs 000, so slide it up to 3 zeros and mine again.</div>
+            )}
           </motion.div>
         )}
       </div>
@@ -252,7 +252,6 @@ function Hunter({ onFound }: { onFound: (a: string, b: string, tries: number) =>
           setHit({ a: prev, b: w, h, idx, tries: n })
           setRunning(false)
           raf.current = null
-          sfx.success()
           onFound(prev, w, n)
           return
         }
@@ -272,12 +271,12 @@ function Hunter({ onFound }: { onFound: (a: string, b: string, tries: number) =>
   return (
     <div className="rounded-2xl bg-mint-100/60 border-2 border-mint-200 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">👯 Collision Hunter</h3>
-        <div className="chip bg-white border-2 border-mint-200 text-base">
+        <h3 className="font-semibold">Collision Hunter</h3>
+        <div className="text-sm text-ink/80">
           Tries: <strong className="font-mono">{tries}</strong> · Cells lit: <strong className="font-mono">{lit}</strong>/4,096
         </div>
       </div>
-      <p className="text-xs text-ink/70 mt-1">One cell per possible 3-char hash (64 × 64 = 4,096). A word lights its cell. Land on a lit cell = twins!</p>
+      <p className="text-xs text-ink/70 mt-1">Each square is one of the 4,096 possible hashes, every random word lights up its square, and as soon as a word lands on a square that is already lit you have a collision.</p>
       <div className="relative mx-auto mt-2 w-full max-w-[320px]">
         <canvas
           ref={canvas}
@@ -310,7 +309,7 @@ function Hunter({ onFound }: { onFound: (a: string, b: string, tries: number) =>
           </button>
         ) : (
           <button type="button" className="btn-mint btn-sm" onClick={start}>
-            ▶ {hit ? 'Hunt again' : 'Start hunting'}
+            {hit ? 'Hunt again' : 'Start hunting'}
           </button>
         )}
         {last && running && (
@@ -322,8 +321,8 @@ function Hunter({ onFound }: { onFound: (a: string, b: string, tries: number) =>
       <div aria-live="polite">
         {hit && (
           <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="mt-2 rounded-xl bg-peach-100 border-2 border-peach-300 px-3 py-2 text-sm">
-            💥 Twins after <strong>{hit.tries}</strong> tries: <span className="font-mono font-bold">{hit.a}</span> and{' '}
-            <span className="font-mono font-bold">{hit.b}</span> both hash to <span className="font-mono font-bold">{hit.h}</span>
+            After only <strong>{hit.tries}</strong> tries, <span className="font-mono font-bold">{hit.a}</span> and{' '}
+            <span className="font-mono font-bold">{hit.b}</span> both hash to <span className="font-mono font-bold">{hit.h}</span>.
           </motion.div>
         )}
       </div>
@@ -337,10 +336,8 @@ export default function Level3({ onComplete }: LevelProps) {
   const [mineTries, setMineTries] = useState<number | null>(null)
   const [twinsTries, setTwinsTries] = useState<number | null>(null)
   const [mined, setMined] = useState<string | null>(null)
-  const [twins, setTwins] = useState<[string, string] | null>(null)
   const [nudge, setNudge] = useState(false)
 
-  const types: ChallengeType[] = stage === 'twins' ? ['twins'] : stage === 'done' ? ['mine', 'twins'] : ['mine']
   const mineShown = mineTries ?? 4096
   const ratio = twinsTries ? mineShown / twinsTries : null
 
@@ -348,7 +345,6 @@ export default function Level3({ onComplete }: LevelProps) {
     <LevelShell
       levelId={3}
       onComplete={onComplete}
-      types={types}
       nudge={nudge}
       hints={HINTS}
       machine={
@@ -356,11 +352,11 @@ export default function Level3({ onComplete }: LevelProps) {
           skin={SKINS[3]}
           cleaned
           hashFn={(s) => truncHash(s, 3)}
-          placeholder="Try changing ONE letter…"
+          placeholder="Try changing one letter…"
           below={(input) => (
             <p className="text-[11px] font-mono text-ink/60 text-center break-all">
               full SHA-256: <strong className="text-ink">{sha256Hex(input).slice(0, 3)}</strong>
-              {sha256Hex(input).slice(3)} (we keep 3)
+              {sha256Hex(input).slice(3)} (only the first 3 are kept)
             </p>
           )}
         />
@@ -369,44 +365,55 @@ export default function Level3({ onComplete }: LevelProps) {
       <Story mood={stage === 'done' ? 'celebrating' : stage === 'intro' ? 'surprised' : 'thinking'}>
         {stage === 'intro' && (
           <>
-            HashCorp installed <strong>SHA-256</strong>, a real scrambler! Try changing ONE letter in the machine. The hash jumps
-            somewhere totally new. But they only keep <strong>3 characters</strong>…
+            HashCorp finally installed SHA-256, a real hash used all over the internet, and if you change even one letter in
+            the machine the hash jumps somewhere completely new. The catch is that they only keep the first 3 characters of it.
           </>
         )}
-        {stage === 'mine' && <>No algebra left. Only guessing. Good thing computers are fast at guessing!</>}
-        {stage === 'twins' && <>Now find ANY two words with the same 3-char hash. Any pair counts…</>}
-        {stage === 'done' && <>Twins was WAY faster than mining. That's the birthday paradox!</>}
+        {stage === 'partial' && (
+          <>
+            There's no algebra left to do here, so the only way in is guessing, which is lucky for us because computers are
+            really fast at guessing!
+          </>
+        )}
+        {stage === 'collision' && (
+          <>
+            This time you don't need to match a specific hash, any two words that happen to share a hash will do, so let's see
+            how long that takes.
+          </>
+        )}
+        {stage === 'done' && (
+          <>Finding a collision was way faster than mining, and there's a reason for that called the birthday paradox!</>
+        )}
       </Story>
 
       {stage === 'intro' && (
         <>
           <Avalanche />
-          <div className="card">
-            <p className="mb-3">
-              The scrambling is unpredictable now, so algebra is useless. <strong>Only guessing is left.</strong> But there are only 16³ ={' '}
-              <strong>4,096</strong> possible hashes…
+          <div className="px-1 space-y-3 text-[16px] leading-relaxed text-ink/90">
+            <p>
+              Since the scrambling is unpredictable, there's no equation to solve anymore and guessing is the only thing left.
+              The good news is that there aren't many hashes to guess from.
             </p>
-            <button type="button" className="btn-primary" onClick={() => setStage('mine')}>
-              Start guessing ▶
+            <p>
+              SHA-256 writes its output in hexadecimal, which uses 16 symbols (0 to 9 and then a to f) instead of the usual 10
+              digits, so each character of the hash can be one of 16 things. With only 3 characters kept, that's 16 × 16 × 16,
+              which means there are just 4,096 possible hashes in total.
+            </p>
+            <button type="button" className="btn-primary" onClick={() => setStage('partial')}>
+              Start guessing
             </button>
           </div>
         </>
       )}
 
-      {stage !== 'intro' && (
-        <ChallengeCard
-          type="mine"
-          done={!!mined}
-          title={
-            <>
-              3a · Mine a block: find a word whose hash starts with <span className="font-mono text-lav-700">000</span>.
-            </>
-          }
-        >
-          <p className="text-sm text-ink/70 mb-3">
-            Like Bitcoin mining: keep guessing until the hash starts with zeros. Nobody can shortcut it. You just try, try, try.
-          </p>
-          {stage === 'mine' ? (
+      {stage === 'partial' && (
+        <>
+          <div className="text-sm text-ink/60 -mb-2">Puzzle 1 of 2</div>
+          <ChallengeCard type="partial" title={<>Can you find a word whose hash starts with 000?</>}>
+            <p className="text-sm text-ink/70 mb-3">
+              This is basically how Bitcoin mining works, you keep guessing until a hash starts with enough zeros, and nobody has
+              a shortcut, you just keep trying.
+            </p>
             <div className="space-y-3">
               <Miner
                 onMined={(w, n, z) => {
@@ -414,113 +421,101 @@ export default function Level3({ onComplete }: LevelProps) {
                     setMineTries(n)
                     setMined(w)
                     celebrate()
-                    setTimeout(() => setStage('twins'), 1600)
+                    setTimeout(() => setStage('collision'), 1600)
                   }
                 }}
               />
               <AnswerForm
-                label="Or submit a word yourself"
+                label="Or type a word yourself"
                 placeholder="A word whose hash starts with 000"
                 check={([v]) => {
                   const e = emptyLetters(v)
                   if (e) return e
                   const h = truncHash(v, 3)
-                  return h === '000' ? { ok: true } : { ok: false, msg: `That hashes to ${h}. Needs 000!` }
+                  return h === '000' ? { ok: true } : { ok: false, msg: `That one hashes to ${h}, so it doesn't start with 000.` }
                 }}
                 onWrong={() => setNudge(true)}
                 onCorrect={([v]) => {
                   setMined(clean(v))
                   celebrate()
-                  setTimeout(() => setStage('twins'), 900)
+                  setTimeout(() => setStage('collision'), 900)
                 }}
               />
             </div>
-          ) : (
-            <Done>
-              ⛏️ Block mined with <span className="font-mono">{mined}</span>
-              {mineTries ? ` after ${mineTries.toLocaleString()} tries.` : '.'}
-            </Done>
-          )}
-        </ChallengeCard>
+          </ChallengeCard>
+        </>
       )}
 
-      {(stage === 'twins' || stage === 'done') && (
-        <ChallengeCard type="twins" done={!!twins} title={<>3b · Find ANY two different words with the same 3-char hash.</>}>
-          {stage === 'twins' ? (
+      {stage === 'collision' && (
+        <>
+          <div className="text-sm text-ink/60 -mb-2">Puzzle 2 of 2</div>
+          <Done>
+            {mined} hashes to 000{mineTries ? `, and it took ${mineTries.toLocaleString()} tries to find it.` : '.'}
+          </Done>
+          <ChallengeCard type="collision" title={<>Can you find any two different words that end up with the same 3-character hash?</>}>
             <div className="space-y-3">
               <Hunter
-                onFound={(a, b, n) => {
+                onFound={(_a, _b, n) => {
                   setTwinsTries(n)
-                  setTwins([a, b])
                   celebrate()
                   setTimeout(() => setStage('done'), 1200)
                 }}
               />
               <AnswerForm
-                label="Or submit two words yourself"
+                label="Or type two words yourself"
                 fields={2}
                 placeholder={['First word', 'Second word']}
                 check={([a, b]) => {
                   const e = emptyLetters(a) ?? emptyLetters(b)
                   if (e) return e
-                  if (clean(a) === clean(b)) return { ok: false, msg: 'Those are the same word! Twins must be different.' }
+                  if (clean(a) === clean(b)) return { ok: false, msg: "Those are the same word, a collision needs two different words." }
                   const ha = truncHash(a, 3)
                   const hb = truncHash(b, 3)
-                  return ha === hb ? { ok: true } : { ok: false, msg: `${ha} ≠ ${hb}. Not twins (yet).` }
+                  return ha === hb ? { ok: true } : { ok: false, msg: `Those hash to ${ha} and ${hb}, so they don't match yet.` }
                 }}
                 onWrong={() => setNudge(true)}
-                onCorrect={([a, b]) => {
-                  setTwins([clean(a), clean(b)])
+                onCorrect={() => {
                   celebrate()
                   setTimeout(() => setStage('done'), 900)
                 }}
               />
             </div>
-          ) : (
-            <Done>
-              👯 Twins: <span className="font-mono">{twins?.[0]}</span> &amp; <span className="font-mono">{twins?.[1]}</span>
-            </Done>
-          )}
-        </ChallengeCard>
+          </ChallengeCard>
+        </>
       )}
 
       {stage === 'done' && (
-        <motion.section initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="card border-butter-300">
-          <h2 className="text-xl font-semibold mb-3">🎂 The birthday paradox</h2>
-          <div className="grid grid-cols-2 gap-3 text-center">
-            <div className="rounded-2xl bg-lav-50 border-2 border-lav-200 p-3">
-              <div className="text-sm font-semibold">⛏️ Mining took</div>
-              <div className="text-3xl font-display font-bold text-lav-700">
+        <motion.section initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="px-1">
+          <h2 className="text-2xl font-bold mb-3">The birthday paradox</h2>
+          <div className="grid grid-cols-2 gap-6 max-w-md">
+            <div>
+              <div className="text-sm text-ink/60">Mining took</div>
+              <div className="text-4xl font-display font-bold text-lav-700">
                 <CountUp value={mineShown} duration={1.2} />
               </div>
-              <div className="text-xs text-ink/60">{mineTries ? 'tries' : 'tries (expected; you mined by hand!)'}</div>
+              <div className="text-xs text-ink/60">{mineTries ? 'tries' : 'tries on average'}</div>
             </div>
-            <div className="rounded-2xl bg-mint-100 border-2 border-mint-300 p-3">
-              <div className="text-sm font-semibold">👯 Twins took</div>
-              <div className="text-3xl font-display font-bold text-mint-800">
+            <div>
+              <div className="text-sm text-ink/60">The collision took</div>
+              <div className="text-4xl font-display font-bold text-mint-800">
                 <CountUp value={twinsTries ?? 80} duration={1.2} />
               </div>
-              <div className="text-xs text-ink/60">{twinsTries ? 'tries' : 'tries (typical; you found yours by hand!)'}</div>
+              <div className="text-xs text-ink/60">{twinsTries ? 'tries' : 'tries on average'}</div>
             </div>
           </div>
-          <p className="mt-3 text-center text-lg">
-            Twins was about <strong className="text-peach-600">{Math.max(1, Math.round(ratio ?? mineShown / 80))}×</strong> faster!
-            <span className="block text-sm text-ink/60">Luck varies run to run. On average it's about 4,096 vs 80, roughly 50×.</span>
-          </p>
-          <div className="mt-3 rounded-2xl bg-butter-100 p-3 text-[15px] space-y-1">
+          <div className="mt-4 space-y-3 text-[16px] leading-relaxed text-ink/90">
             <p>
-              🎉 In a room of <strong>23 people</strong>, there's a 50% chance that <em>some two</em> share a birthday.
+              The collision was about {Math.max(1, Math.round(ratio ?? mineShown / 80))} times faster. Luck changes from run to
+              run, but on average it's around 4,096 tries compared to 80.
             </p>
             <p>
-              🎯 But you'd need about <strong>253 people</strong> for a 50% chance that someone matches <em>your</em> birthday.
-            </p>
-            <p>
-              Matching a specific target takes ≈ <strong>N</strong> tries. Matching <em>any pair</em> takes only ≈ <strong>√N</strong>. With
-              N = 4,096: about 4,096 vs about 64–80.
+              It's the same reason that in a room of just 23 people there's a 50% chance two of them share a birthday, while you
+              would need about 253 people for a 50% chance that someone shares your birthday. Matching one specific thing takes
+              about N tries, but matching any pair only takes about √N, and with N = 4,096 that's roughly 64 to 80.
             </p>
           </div>
           <button type="button" className="btn-primary mt-4" onClick={onComplete}>
-            Continue ▶
+            Continue
           </button>
         </motion.section>
       )}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Badge, Hints, SlideOver, LegendContent } from './ui'
+import { Hints, SlideOver, LegendContent } from './ui'
 import { LEVELS, type ChallengeType } from '../lib/levels'
 import { GLOSSARY, NOTES } from '../content/notes'
 import { Says, type Mood } from './Nibble'
@@ -8,13 +8,13 @@ import { Says, type Mood } from './Nibble'
 export { Game, useGame, type GameCtx, type LevelProps } from './game'
 import { useGame } from './game'
 
-/* ---------------- Field notes ---------------- */
-const SECTIONS: [keyof (typeof NOTES)[0], string, string][] = [
-  ['job', 'The job', '🎯'],
-  ['math', 'The math', '🧮'],
-  ['broke', 'Why it broke', '💥'],
-  ['real', 'Real world', '🌍'],
-  ['patch', 'The patch', '🩹'],
+/* ---------------- Learn more ---------------- */
+const SECTIONS: [keyof (typeof NOTES)[0], string][] = [
+  ['job', 'The job'],
+  ['math', 'The math'],
+  ['broke', 'Why it broke'],
+  ['real', 'Real world'],
+  ['patch', 'The patch'],
 ]
 
 export function FieldNotesBody({ levelId }: { levelId: number }) {
@@ -27,7 +27,7 @@ export function FieldNotesBody({ levelId }: { levelId: number }) {
   ] as const
   return (
     <div>
-      <div role="tablist" aria-label="Field notes sections" className="flex gap-1 mb-4 bg-lav-100 rounded-2xl p-1">
+      <div role="tablist" aria-label="Learn more sections" className="flex gap-1 mb-4 bg-lav-100 rounded-2xl p-1">
         {tabs.map(([k, label]) => (
           <button
             key={k}
@@ -45,10 +45,10 @@ export function FieldNotesBody({ levelId }: { levelId: number }) {
       </div>
       {tab === 'notes' && (
         <div className="space-y-4">
-          {SECTIONS.map(([k, title, icon]) => (
+          {SECTIONS.map(([k, title]) => (
             <section key={k} className="rounded-2xl bg-white border-2 border-lav-100 p-4">
               <h3 className="font-semibold text-lg mb-1.5">
-                <span aria-hidden>{icon}</span> {title}
+                {title}
               </h3>
               <div className="space-y-2 text-[15px] leading-relaxed">{n[k]}</div>
             </section>
@@ -73,7 +73,6 @@ export function FieldNotesBody({ levelId }: { levelId: number }) {
 /* ---------------- Level shell ---------------- */
 export default function LevelShell({
   levelId,
-  types,
   hints,
   nudge,
   machine,
@@ -90,9 +89,8 @@ export default function LevelShell({
   children: React.ReactNode
 }) {
   const meta = LEVELS[levelId]
-  const { demo, openLegend } = useGame()
+  const { demo } = useGame()
   const [notes, setNotes] = useState(false)
-  const uniq = [...new Set(types ?? meta.types)]
   return (
     <motion.main
       id="main"
@@ -105,30 +103,36 @@ export default function LevelShell({
         <h1 className="text-2xl sm:text-3xl font-bold mr-auto">
           <span className="text-lav-500">{levelId === 6 ? 'Bonus' : `Level ${levelId}`}:</span> {meta.title}
         </h1>
-        {uniq.map((t) => (
-          <Badge key={t} type={t} onClick={openLegend} />
-        ))}
-        <button type="button" className="btn-soft btn-sm" onClick={() => setNotes(true)}>
-          📓 Field Notes
+        <button type="button" className="link-btn" onClick={() => setNotes(true)}>
+          Learn more
         </button>
         {demo && (
-          <button type="button" className="btn-peach btn-sm" onClick={onComplete}>
-            Skip ⏭
+          <button type="button" className="link-btn text-peach-600 hover:text-peach-800" onClick={onComplete}>
+            Skip
           </button>
         )}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] items-start">
-        <div className="space-y-4 min-w-0">{children}</div>
-        <aside className="space-y-4 lg:sticky lg:top-4 min-w-0">
-          {machine}
-          <div className="card">
+      {machine ? (
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] items-start">
+          <div className="space-y-4 min-w-0">{children}</div>
+          <aside className="space-y-4 lg:sticky lg:top-4 min-w-0">
+            {machine}
+            <div className="px-1">
+              <Hints hints={hints} nudge={nudge} />
+            </div>
+          </aside>
+        </div>
+      ) : (
+        <div className="max-w-3xl space-y-4">
+          {children}
+          <div className="px-1">
             <Hints hints={hints} nudge={nudge} />
           </div>
-        </aside>
-      </div>
+        </div>
+      )}
 
-      <SlideOver open={notes} onClose={() => setNotes(false)} title={`📓 Field Notes: ${meta.title}`}>
+      <SlideOver open={notes} onClose={() => setNotes(false)} title={`Learn more: ${meta.title}`}>
         <FieldNotesBody levelId={levelId} />
       </SlideOver>
     </motion.main>
@@ -137,14 +141,13 @@ export default function LevelShell({
 
 export function Story({ children, mood = 'happy' }: { children: React.ReactNode; mood?: Mood }) {
   return (
-    <div className="card bg-gradient-to-br from-white to-lav-50">
+    <div className="pt-1">
       <Says mood={mood}>{children}</Says>
     </div>
   )
 }
 
 export function ChallengeCard({
-  type,
   title,
   children,
   done,
@@ -159,12 +162,17 @@ export function ChallengeCard({
       layout
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`card ${done ? 'border-mint-300' : ''}`}
+      className="pt-4"
     >
-      <div className="flex items-start gap-2 mb-3 flex-wrap">
-        <Badge type={type} />
-        <h2 className="text-lg sm:text-xl font-semibold flex-1 min-w-[12rem]">{title}</h2>
-        {done && <span className="chip bg-mint-200 text-mint-800">✓ Solved</span>}
+      <div className="mb-4">
+        {done && <div className="text-xs font-bold uppercase tracking-[0.15em] text-mint-600">Solved</div>}
+        <h2
+          className={`mt-1 leading-snug font-semibold transition-all ${
+            done ? 'text-lg text-ink/50' : 'text-xl sm:text-[1.4rem] text-ink'
+          }`}
+        >
+          {title}
+        </h2>
       </div>
       {children}
     </motion.section>

@@ -90,7 +90,7 @@ export default function Nibble({ mood = 'happy', size = 96, glitch = false, clas
       height={size}
       className={`${reduce ? '' : 'bob'} ${className}`}
       role="img"
-      aria-label={`${glitch ? 'Glitch' : 'Nibble'} looks ${mood}`}
+      aria-label={`${glitch ? 'Glitch' : 'Your robot sidekick'} looks ${mood}`}
       key={mood}
       initial={reduce ? false : { scale: 0.9 }}
       animate={{ scale: 1 }}
@@ -168,7 +168,7 @@ export function Says({
   size?: number
 }) {
   return (
-    <div className="flex items-start gap-3">
+    <div className="flex items-center gap-4">
       <div className="shrink-0">
         <Nibble mood={mood} size={size} glitch={glitch} />
       </div>
@@ -176,12 +176,11 @@ export function Says({
         key={String(children).slice(0, 40)}
         initial={{ opacity: 0, x: -8 }}
         animate={{ opacity: 1, x: 0 }}
-        className={`relative rounded-2xl px-4 py-3 text-[15px] leading-snug border-2 ${
-          glitch ? 'bg-[#2e2346] text-white border-[#ff6fae]' : 'bg-white border-lav-200'
-        }`}
+        className="min-w-0"
         aria-live="polite"
       >
-        {children}
+        {glitch && <div className="text-xs font-bold uppercase tracking-[0.15em] text-[#d6337f]">Glitch</div>}
+        <div className="mt-0.5 text-base sm:text-[17px] leading-relaxed text-ink/85">{children}</div>
       </motion.div>
     </div>
   )

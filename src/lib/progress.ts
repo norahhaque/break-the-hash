@@ -6,7 +6,6 @@ export const BONUS: LevelId = 6
 
 export interface Progress {
   completed: number[]
-  sound: boolean
   name: string
   /** Level 3 stats, for the side-by-side comparison. */
   mineTries?: number
@@ -14,7 +13,7 @@ export interface Progress {
 }
 
 const KEY = 'break-the-hash/v1'
-const DEFAULT: Progress = { completed: [], sound: false, name: '' }
+const DEFAULT: Progress = { completed: [], name: '' }
 
 function load(): Progress {
   try {
@@ -56,7 +55,7 @@ export function useProgress() {
     (id: number) => setProgress((p) => (p.completed.includes(id) ? p : { ...p, completed: [...p.completed, id] })),
     [],
   )
-  const reset = useCallback(() => setProgress((p) => ({ ...DEFAULT, sound: p.sound })), [])
+  const reset = useCallback(() => setProgress({ ...DEFAULT }), [])
   return { progress, update, complete, reset }
 }
 

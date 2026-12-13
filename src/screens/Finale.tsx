@@ -89,12 +89,12 @@ function drawCertificate(name: string): string {
   g.fillText('broke six hash functions and learned what makes one unbreakable:', W / 2, 545)
   g.font = '600 23px Nunito, sans-serif'
   g.fillStyle = '#126148'
-  const items = CHECKLIST.map(([t]) => '✓ ' + t)
+  const items = CHECKLIST.map(([t], i) => `${i + 1}. ${t}`)
   g.fillText(items.slice(0, 3).join('    '), W / 2, 600)
   g.fillText(items.slice(3).join('    '), W / 2, 640)
   g.fillStyle = '#5b3fc4'
   g.font = '22px Nunito, sans-serif'
-  g.fillText('Signed, Nibble 🤖  ·  Break the Hash  ·  ' + new Date().toLocaleDateString(), W / 2, 715)
+  g.fillText('Break the Hash  ·  ' + new Date().toLocaleDateString(), W / 2, 715)
   return c.toDataURL('image/png')
 }
 
@@ -132,7 +132,7 @@ export default function Finale({ onMap }: { onMap: () => void }) {
       </div>
 
       <section className="card" aria-label="What a secure system needs">
-        <h2 className="text-xl font-semibold mb-3">🔐 A secure password system needs…</h2>
+        <h2 className="text-xl font-semibold mb-3">A secure password system needs…</h2>
         <ul className="space-y-2">
           {CHECKLIST.map(([t, tag], i) => (
             <motion.li
@@ -143,11 +143,11 @@ export default function Finale({ onMap }: { onMap: () => void }) {
               className="flex items-center gap-3 rounded-2xl bg-lav-50 border-2 border-lav-100 px-3 py-2"
             >
               <motion.span
-                className="grid place-items-center h-7 w-7 rounded-full bg-mint-600 text-white font-bold"
+                className="grid place-items-center h-7 w-7 rounded-full bg-mint-600 text-white font-bold text-sm"
                 animate={i < shown ? { scale: [0, 1.3, 1] } : { scale: 0 }}
                 aria-hidden
               >
-                ✓
+                {i + 1}
               </motion.span>
               <span className="font-semibold flex-1">{t}</span>
               <span className="chip bg-white text-lav-700 border border-lav-200">{tag}</span>
@@ -165,7 +165,6 @@ export default function Finale({ onMap }: { onMap: () => void }) {
             {progress.name.trim() || 'A Mysterious Hacker'}
           </p>
           <p className="text-ink/70">broke six hash functions and learned what makes one unbreakable.</p>
-          <p className="mt-3 text-sm text-lav-700">Signed, Nibble 🤖</p>
         </div>
         <div className="mt-4 flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
           <div className="flex-1">
@@ -182,14 +181,14 @@ export default function Finale({ onMap }: { onMap: () => void }) {
             />
           </div>
           <button type="button" className="btn-primary" onClick={download}>
-            ⬇ Download image
+            Download image
           </button>
         </div>
       </section>
 
       <div className="flex justify-center">
         <button type="button" className="btn-soft" onClick={onMap}>
-          🗺 Back to the map {progress.completed.includes(6) ? '' : '(Bonus level unlocked!)'}
+          Back to the map
         </button>
       </div>
     </main>

@@ -2,17 +2,12 @@ import { AnimatePresence, animate, motion, useAnimationControls, useReducedMotio
 import { useEffect, useId, useRef, useState } from 'react'
 import confetti from 'canvas-confetti'
 import { TYPE_INFO, type ChallengeType } from '../lib/levels'
-import { sfx } from '../lib/sound'
 
 /* ---------------- Challenge badge ---------------- */
 export function Badge({ type, onClick }: { type: ChallengeType; onClick?: () => void }) {
   const t = TYPE_INFO[type]
   const cls = `chip border-2 ${t.color} text-sm`
-  const inner = (
-    <>
-      <span aria-hidden>{t.icon}</span> {t.label}
-    </>
-  )
+  const inner = t.label
   return onClick ? (
     <button type="button" className={`${cls} hover:brightness-95`} onClick={onClick} title={t.def} aria-label={`${t.long}: ${t.def}`}>
       {inner}
@@ -83,8 +78,8 @@ export function SlideOver({
               <h2 id={id} className="text-xl font-semibold">
                 {title}
               </h2>
-              <button type="button" className="btn-soft btn-sm" onClick={onClose}>
-                Close ✕
+              <button type="button" className="btn-ghost" onClick={onClose}>
+                Close
               </button>
             </div>
             <div className="px-5 py-4">{children}</div>
@@ -130,8 +125,8 @@ export function Modal({
               <h2 id={id} className="text-xl font-semibold">
                 {title}
               </h2>
-              <button type="button" className="btn-soft btn-sm" onClick={onClose}>
-                Close ✕
+              <button type="button" className="btn-ghost" onClick={onClose}>
+                Close
               </button>
             </div>
             {children}
@@ -147,18 +142,11 @@ export function LegendContent() {
   return (
     <div className="space-y-3">
       {(Object.keys(TYPE_INFO) as ChallengeType[]).map((k) => (
-        <div key={k} className="flex gap-3 items-start">
-          <Badge type={k} />
-          <div>
-            <div className="font-bold">{TYPE_INFO[k].long}</div>
-            <div className="text-sm text-ink/80">{TYPE_INFO[k].def}</div>
-          </div>
+        <div key={k}>
+          <div className="font-bold">{TYPE_INFO[k].long}</div>
+          <div className="text-sm text-ink/80">{TYPE_INFO[k].def}</div>
         </div>
       ))}
-      <div className="rounded-2xl bg-butter-100 border-2 border-butter-300 p-3 text-sm">
-        <strong>The one-line test:</strong> Ask: what was I handed at the start? Just a hash → <strong>Crack</strong>. An input →{' '}
-        <strong>Forge</strong>. Nothing → <strong>Twins</strong>.
-      </div>
     </div>
   )
 }
@@ -173,16 +161,15 @@ export function Hints({ hints, nudge = false }: { hints: string[]; nudge?: boole
       <div className="flex items-center gap-2 flex-wrap">
         <motion.button
           type="button"
-          className="btn-soft btn-sm"
+          className="link-btn"
           onClick={() => {
             setShown((s) => Math.min(hints.length, s + 1))
-            sfx.click()
           }}
           disabled={shown >= hints.length}
           animate={nudge && shown < hints.length ? { scale: [1, 1.08, 1] } : {}}
           transition={{ duration: 0.5 }}
         >
-          💡 {shown === 0 ? 'Hint' : shown < hints.length ? 'Another hint' : 'No more hints'} ({shown}/{hints.length})
+          {shown === 0 ? 'Show a hint' : shown < hints.length ? 'Another hint' : 'No more hints'} ({shown}/{hints.length})
         </motion.button>
       </div>
       <ol className="mt-2 space-y-2" aria-live="polite">
@@ -192,7 +179,7 @@ export function Hints({ hints, nudge = false }: { hints: string[]; nudge?: boole
               key={i}
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
-              className="rounded-xl bg-butter-100 border-2 border-butter-200 px-3 py-2 text-sm"
+              className="border-l-4 border-butter-300 pl-3 py-0.5 text-sm"
             >
               <span className="font-bold mr-1">Hint {i + 1}:</span>
               {h}
@@ -211,7 +198,6 @@ export function useShake() {
   const controls = useAnimationControls()
   const reduce = useReducedMotion()
   const shake = () => {
-    sfx.wrong()
     controls.start(
       reduce
         ? { boxShadow: ['0 0 0 0 rgba(224,97,44,0)', '0 0 0 6px rgba(224,97,44,0.35)', '0 0 0 0 rgba(224,97,44,0)'], transition: { duration: 0.6 } }
@@ -235,6 +221,7 @@ export function AnswerForm({
   onWrong,
   disabled,
   preset,
+  hideLabel = false,
 }: {
   label: string
   placeholder?: string | string[]
@@ -246,6 +233,8 @@ export function AnswerForm({
   disabled?: boolean
   /** Push values into the inputs from outside (e.g. letter tiles). */
   preset?: string[]
+  /** Keep the label for screen readers only (when the question above already says it). */
+  hideLabel?: boolean
 }) {
   const [vals, setVals] = useState<string[]>(Array(fields).fill(''))
   const presetKey = preset?.join('\u0000')
@@ -268,7 +257,6 @@ export function AnswerForm({
         const v = check(vals)
         if (v.ok) {
           setMsg({ ok: true, text: v.msg ?? 'Correct!' })
-          sfx.success()
           onCorrect(vals, v.msg)
         } else {
           setMsg({ ok: false, text: v.msg })
@@ -278,7 +266,7 @@ export function AnswerForm({
       }}
     >
       <fieldset disabled={disabled}>
-        <legend className="font-semibold mb-1.5">{label}</legend>
+        <legend className={hideLabel ? 'sr-only' : 'font-semibold mb-1.5'}>{label}</legend>
         <motion.div animate={controls} className="flex flex-col sm:flex-row gap-2 rounded-2xl">
           {vals.map((v, i) => (
             <div key={i} className="flex-1">
@@ -314,8 +302,7 @@ export function AnswerForm({
             animate={{ opacity: 1, y: 0 }}
             className={`text-sm font-semibold ${msg.ok ? 'text-mint-800' : 'text-peach-800'}`}
           >
-            {msg.ok ? '✅ ' : '🙈 '}
-            {msg.text}
+                        {msg.text}
           </motion.p>
         )}
       </div>
@@ -362,7 +349,7 @@ export function Done({ children }: { children: React.ReactNode }) {
       initial={{ scale: 0.9, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 400, damping: 18 }}
-      className="rounded-2xl bg-mint-100 border-2 border-mint-300 px-4 py-3 text-mint-800 font-semibold"
+      className="border-l-4 border-mint-600 pl-3 py-1 text-mint-800 font-semibold"
       role="status"
     >
       {children}

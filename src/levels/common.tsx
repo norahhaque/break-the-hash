@@ -4,13 +4,13 @@ import type { Verdict } from '../components/ui'
 
 /** Levels 0–3: friendly message when nothing A–Z remains. */
 export function emptyLetters(v: string): Verdict | null {
-  if (!v.trim()) return { ok: false, msg: 'Type something first!' }
-  if (!clean(v)) return { ok: false, msg: 'Only letters A–Z get hashed here. Try a word!' }
+  if (!v.trim()) return { ok: false, msg: 'Type something in first.' }
+  if (!clean(v)) return { ok: false, msg: 'Only the letters A to Z get hashed here, so try a word.' }
   return null
 }
 
 export function sameWord(): Verdict {
-  return { ok: false, msg: "That's the same word! Forge a different one." }
+  return { ok: false, msg: "That's the same word, you need a different one that still hashes the same." }
 }
 
 /** The vault door: swings open when `open`. */
@@ -24,7 +24,7 @@ export function VaultDoor({ open }: { open: boolean }) {
           animate={open ? { scale: 1, rotate: [0, -10, 10, 0] } : { scale: 0 }}
           transition={{ delay: 0.4 }}
         >
-          💎
+          <span className="block h-6 w-12 rounded-md bg-butter-300 border-2 border-butter-700/60 shadow-inner" />
         </motion.span>
       </div>
       <motion.div

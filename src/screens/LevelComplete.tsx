@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { LEVELS } from '../lib/levels'
+import { CONCEPTS, LEVELS } from '../lib/levels'
 import { celebrate } from '../components/ui'
 import Nibble from '../components/Nibble'
 
@@ -24,7 +24,7 @@ export function PatchInstaller({ onDone, label }: { onDone: () => void; label: s
     <div className="fixed inset-0 z-50 grid place-items-center bg-lav-900/70 backdrop-blur-sm p-4" role="status" aria-live="polite">
       <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="card w-full max-w-md text-center">
         <Nibble mood="thinking" size={80} className="mx-auto" />
-        <h2 className="text-xl font-semibold mt-2">🔧 Security patch installing…</h2>
+        <h2 className="text-xl font-semibold mt-2">Security patch installing…</h2>
         <p className="text-sm text-ink/70 mb-3">{label}</p>
         <div className="h-5 rounded-full bg-lav-100 overflow-hidden border-2 border-lav-200">
           <motion.div
@@ -50,13 +50,14 @@ export function PatchInstaller({ onDone, label }: { onDone: () => void; label: s
   )
 }
 
-export default function LevelComplete({ id, onNext, onMap }: { id: number; onNext: () => void; onMap: () => void }) {
+export default function LevelComplete({ id, onNext }: { id: number; onNext: () => void }) {
   const meta = LEVELS[id]
+  const concept = CONCEPTS[id]
   const [installing, setInstalling] = useState(false)
   useEffect(() => {
     celebrate()
   }, [])
-  const nextLabel = id === 5 ? 'On to the finale ▶' : id === 6 ? 'Back to the map' : 'Install patch & continue ▶'
+  const nextLabel = id === 5 ? 'On to the finale' : id === 6 ? 'Back to the map' : 'Install patch & continue'
 
   return (
     <main id="main" className="mx-auto max-w-2xl px-4 pb-16 space-y-4">
@@ -71,9 +72,32 @@ export default function LevelComplete({ id, onNext, onMap }: { id: number; onNex
         <p className="text-ink/70">{meta.title}</p>
       </motion.div>
 
-      <motion.section className="card" initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 }}>
-        <h2 className="text-xl font-semibold mb-2">🧠 What you learned</h2>
-        <ul className="space-y-2">
+      <motion.section
+        className="px-1 py-2"
+        initial={{ y: 16, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.1 }}
+        aria-label="The concept"
+      >
+        <h2 className="text-2xl sm:text-3xl font-bold text-lav-900 leading-tight">{concept.name}</h2>
+        {concept.definition && (
+          <p className="mt-3 border-l-4 border-lav-300 pl-4 text-lg italic text-ink/80">{concept.definition}</p>
+        )}
+        <div className="mt-4 space-y-3 text-[16px] leading-relaxed text-ink/90">
+          {concept.how.map((p, i) =>
+            typeof p === 'string' ? (
+              <p key={i}>{p}</p>
+            ) : (
+              <p key={i} className="border-l-4 border-lav-300 pl-4 text-lg italic text-ink/80">
+                {p.def}
+              </p>
+            ),
+          )}
+        </div>
+        <div className="mt-5 rounded-2xl bg-lav-100 px-4 py-3">
+          <div className="uppercase text-xs font-bold tracking-[0.15em] text-lav-700 mb-1">Takeaway</div>
+          <p className="font-semibold text-lav-900">{concept.rule}</p>
+          <ul className="mt-2 space-y-1.5 text-[15px] text-ink/80">
           {meta.learned.map((l, i) => (
             <motion.li
               key={i}
@@ -82,11 +106,12 @@ export default function LevelComplete({ id, onNext, onMap }: { id: number; onNex
               transition={{ delay: 0.25 + i * 0.12 }}
               className="flex gap-2"
             >
-              <span aria-hidden className="text-mint-600">✔</span>
+              <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-mint-600" />
               <span>{l}</span>
             </motion.li>
           ))}
-        </ul>
+          </ul>
+        </div>
       </motion.section>
 
       {id === 4 && (
@@ -96,7 +121,7 @@ export default function LevelComplete({ id, onNext, onMap }: { id: number; onNex
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.35 }}
         >
-          <h2 className="text-xl font-semibold mb-2">📰 This really happened</h2>
+          <h2 className="text-xl font-semibold mb-2">This really happened</h2>
           <ul className="list-disc pl-5 space-y-1.5 text-[15px]">
             <li>
               In 2012, LinkedIn was breached. It was first reported as 6.5 million password hashes, but in 2016 the full dump revealed
@@ -107,7 +132,7 @@ export default function LevelComplete({ id, onNext, onMap }: { id: number; onNex
             </li>
             <li>"linkedin" was the second most common password (172,523 times).</li>
           </ul>
-          <p className="text-xs text-ink/60 mt-2">Sources are in this level's Field Notes → Real world.</p>
+          <p className="text-xs text-ink/60 mt-2">Sources are in this level's Learn more → Real world.</p>
         </motion.section>
       )}
 
@@ -118,17 +143,17 @@ export default function LevelComplete({ id, onNext, onMap }: { id: number; onNex
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.45 }}
         >
-          <div className="chip bg-lav-700 text-white mb-2">🩹 {meta.patch.title}</div>
+          <div className="text-xs font-bold uppercase tracking-[0.15em] text-lav-700 mb-1">{meta.patch.title}</div>
           <p className="text-lg font-semibold">"{meta.patch.text}"</p>
-          {meta.patch.detail && <p className="mt-1 font-mono text-sm text-lav-900">{meta.patch.detail}</p>}
+          {meta.patch.detail && <p className="mt-1 text-[15px] text-lav-900">{meta.patch.detail}</p>}
           {id === 3 && (
             <div className="mt-3 grid grid-cols-2 gap-2 text-center">
               <div className="rounded-xl bg-white p-2">
-                <div className="text-xs text-ink/60">Crack would take</div>
+                <div className="text-xs text-ink/60">A pre-image would take</div>
                 <div className="font-mono font-bold text-lg">≈ 2²⁵⁶ tries</div>
               </div>
               <div className="rounded-xl bg-white p-2">
-                <div className="text-xs text-ink/60">Twins would take</div>
+                <div className="text-xs text-ink/60">A collision would take</div>
                 <div className="font-mono font-bold text-lg">≈ 2¹²⁸ tries</div>
               </div>
               <p className="col-span-2 text-sm">Both impossible, even with every computer on Earth.</p>
@@ -137,14 +162,10 @@ export default function LevelComplete({ id, onNext, onMap }: { id: number; onNex
         </motion.section>
       )}
 
-      <div className="flex flex-wrap gap-3 justify-between">
-        <button type="button" className="btn-soft" onClick={onMap}>
-          🗺 Map
-        </button>
+      <div className="flex justify-end">
         <button
           type="button"
           className="btn-primary"
-          autoFocus
           onClick={() => (meta.patch ? setInstalling(true) : onNext())}
         >
           {nextLabel}

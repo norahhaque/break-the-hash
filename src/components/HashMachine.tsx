@@ -2,7 +2,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { MachineSkin } from '../lib/levels'
 import { clean } from '../lib/hashes'
-import { sfx } from '../lib/sound'
 
 interface Props {
   skin: MachineSkin
@@ -83,7 +82,6 @@ export default function HashMachine({
         const out = fn.current(text)
         setPrinted({ input: shown, out })
         setBusy(false)
-        sfx.print()
         cb.current?.(shown, out)
       },
       reduce ? 0 : 320,
@@ -95,14 +93,11 @@ export default function HashMachine({
   const offset = Math.max(0, shown.length - 14)
 
   return (
-    <section className="card relative overflow-hidden" aria-label={`Hash Machine: ${skin.name}`}>
+    <section className="card relative overflow-hidden" aria-label="Hash Machine">
       <div className="flex items-center justify-between mb-2">
         <h3 className="font-display font-semibold text-lg flex items-center gap-2">
-          <span aria-hidden>⚙️</span> Hash Machine
+          Hash Machine
         </h3>
-        <span className="chip border" style={{ background: skin.body, color: '#2b2540', borderColor: skin.trim }}>
-          {skin.name}
-        </span>
       </div>
 
       {top}
@@ -120,7 +115,6 @@ export default function HashMachine({
         spellCheck={false}
         onChange={(e) => {
           setText(e.target.value)
-          sfx.type()
         }}
       />
       {cleaned && (

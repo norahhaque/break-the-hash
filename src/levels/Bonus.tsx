@@ -6,11 +6,9 @@ import { Says } from '../components/Nibble'
 import { Done, celebrate, useShake } from '../components/ui'
 import { sha256Hex } from '../lib/hashes'
 import { SKINS } from '../lib/levels'
-import { sfx } from '../lib/sound'
 
 const MOVES = ['rock', 'paper', 'scissors'] as const
 type Move = (typeof MOVES)[number]
-const ICON: Record<Move, string> = { rock: '🪨', paper: '📄', scissors: '✂️' }
 const BEATS: Record<Move, Move> = { rock: 'scissors', paper: 'rock', scissors: 'paper' }
 
 function randomMove(): Move {
@@ -58,7 +56,6 @@ export default function Bonus({ onComplete }: LevelProps) {
     setPick(m)
     const o = outcome(m, round.move)
     if (o === 'win') {
-      sfx.success()
       if (round.n === 1) celebrate()
     } else {
       shake()
@@ -71,22 +68,23 @@ export default function Bonus({ onComplete }: LevelProps) {
       if (!pick)
         return (
           <>
-            Heh. I've locked in my move. Here's my commitment: <span className="font-mono break-all">{round.commit.slice(0, 16)}…</span> No peeking! 😼
+            I've already locked in my move, and here's the hash of it so you know I can't change it later, no peeking!
           </>
         )
-      if (r1won) return <>WHAT?! How did you know I'd play {round.move}?!</>
-      return <>Ha! I played {round.move}. Wanna go again?</>
+      if (r1won) return <>Wait, how did you know I was going to play {round.move}?</>
+      return <>I played {round.move}, so I win this one, want to go again?</>
     }
     if (!pick)
       return (
         <>
-          Fine. This time I hash a <strong>long random nonce</strong> + my move. Good luck hashing <em>that</em>.
+          Fine, this time I'm sticking a long random string called a nonce onto my move before I hash it, so good luck guessing
+          that.
         </>
       )
     return (
       <>
-        I played {round.move}! {result === 'win' ? 'Lucky guess…' : result === 'tie' ? 'A tie, hmph.' : 'Glitch wins!'} Here's my nonce, check
-        that I didn't cheat.
+        I played {round.move}, {result === 'win' ? 'so you got lucky' : result === 'tie' ? "so it's a tie" : 'so I win'}, and here's my nonce
+        so you can check that I didn't switch my move.
       </>
     )
   })()
@@ -95,12 +93,19 @@ export default function Bonus({ onComplete }: LevelProps) {
     <LevelShell
       levelId={6}
       onComplete={onComplete}
-      types={['crack']}
       nudge={nudge}
       hints={
         round.n === 1
-          ? ['How many moves could Glitch possibly have hashed?', 'Hash "rock", "paper" and "scissors" in the machine.', 'The one that matches the commitment is Glitch\'s move. Play what beats it!']
-          : ['Try the round-1 trick. Does it still work?', 'The nonce is 128 random bits. Way too many to guess.', "You'll just have to guess the move. Then verify Glitch's commitment."]
+          ? [
+              'Think about how many different moves Glitch could possibly have hashed, there are only three.',
+              'Type rock, paper and scissors into the machine one at a time and compare each hash to the commitment.',
+              "Whichever one matches is Glitch's move, so play whatever beats it.",
+            ]
+          : [
+              'Try the trick from round 1 and see whether it still works.',
+              'The nonce is 128 random bits, which is far too many possibilities to ever guess.',
+              "You'll just have to pick a move, and afterwards you can check that Glitch didn't cheat.",
+            ]
       }
       machine={
         <HashMachine
@@ -111,20 +116,20 @@ export default function Bonus({ onComplete }: LevelProps) {
           onHashed={(input, out) => setMachineMatch(out === round.commit ? input : null)}
           below={(_, out) =>
             out === round.commit ? (
-              <p className="text-center font-semibold text-mint-800">🎯 Matches Glitch's commitment!</p>
+              <p className="text-center font-semibold text-mint-800">This matches Glitch's commitment.</p>
             ) : (
-              <p className="text-center text-xs text-ink/60">Doesn't match Glitch's commitment.</p>
+              <p className="text-center text-xs text-ink/60">This doesn't match Glitch's commitment.</p>
             )
           }
         />
       }
     >
-      <div className="card bg-gradient-to-br from-white to-lav-50">
+      <div className="pt-1">
         <Says mood={round.n === 1 && !pick ? 'thinking' : r1won || result === 'win' ? 'celebrating' : 'happy'}>
-          Rock, paper, scissors online against my sneaky twin, <strong>Glitch</strong>! To stop cheating, Glitch sends{' '}
-          <span className="font-mono">sha256(move)</span> first and reveals the move after.
+          We're playing rock, paper, scissors online against my sneaky twin Glitch, and to stop anyone from cheating, Glitch sends
+          the hash of its move first and only reveals the actual move after you've picked yours. That hash is called a commitment.
         </Says>
-        <div className="mt-3">
+        <div className="mt-4">
           <Says glitch mood={result === 'win' ? 'surprised' : result === 'lose' ? 'celebrating' : 'thinking'}>
             {glitchSays}
           </Says>
@@ -132,9 +137,9 @@ export default function Bonus({ onComplete }: LevelProps) {
       </div>
 
       <ChallengeCard
-        type="crack"
+        type="preimage"
         done={round.n === 2 && verified}
-        title={round.n === 1 ? <>Round 1: crack Glitch's commitment</> : <>Round 2: commitment with a nonce</>}
+        title={round.n === 1 ? <>Can you figure out Glitch's move from its commitment before you pick yours?</> : <>Now that the move is hidden behind a nonce, can you still figure it out?</>}
       >
         <div className="rounded-xl bg-[#2e2346] text-white px-3 py-2 font-mono text-xs break-all">
           <span className="text-[#ff6fae] font-bold">commitment:</span> {round.commit}
@@ -148,16 +153,16 @@ export default function Bonus({ onComplete }: LevelProps) {
         {round.n === 2 && !pick && (
           <div className="mt-3">
             <button type="button" className="btn-soft btn-sm" onClick={() => setTried3(true)}>
-              🔁 Try the round-1 trick
+              Try the trick from round 1
             </button>
             {tried3 && (
               <ul className="mt-2 font-mono text-xs space-y-0.5">
                 {plainHashes.map(({ m, h }) => (
                   <li key={m}>
-                    sha256("{m}") = {h.slice(0, 16)}… <span className="text-peach-800 font-bold">✗ no match</span>
+                    sha256("{m}") = {h.slice(0, 16)}… <span className="text-peach-800 font-bold">no match</span>
                   </li>
                 ))}
-                <li className="font-body text-sm font-semibold text-peach-800 pt-1">The nonce hides the move. You'll have to actually guess!</li>
+                <li className="font-body text-sm font-semibold text-peach-800 pt-1">None of them match anymore, because the nonce hides the move, so this time you'll actually have to guess.</li>
               </ul>
             )}
           </div>
@@ -170,27 +175,24 @@ export default function Bonus({ onComplete }: LevelProps) {
               type="button"
               disabled={!!pick}
               onClick={() => choose(m)}
-              className={`btn-soft flex-col py-3 ${pick === m ? 'ring-4 ring-lav-300' : ''}`}
+              className={`btn-soft py-4 text-lg ${pick === m ? 'ring-4 ring-lav-300' : ''}`}
             >
-              <span className="text-3xl" aria-hidden>
-                {ICON[m]}
-              </span>
               <span className="capitalize">{m}</span>
             </button>
           ))}
         </motion.div>
         {machineMatch && !pick && round.n === 1 && (
           <p className="mt-2 text-sm text-mint-800 font-semibold">
-            The machine says Glitch committed to <span className="font-mono">{machineMatch}</span>…
+            The machine says Glitch's commitment is the hash of {machineMatch}, so you know what it played.
           </p>
         )}
 
         <div aria-live="polite" className="mt-3 space-y-2">
           {pick && (
             <p className="text-lg font-semibold">
-              You: {ICON[pick]} {pick} · Glitch: {ICON[round.move]} {round.move} →{' '}
+              You played {pick} and Glitch played {round.move},{' '}
               <span className={result === 'win' ? 'text-mint-800' : result === 'lose' ? 'text-peach-800' : 'text-lav-700'}>
-                {result === 'win' ? 'You win!' : result === 'lose' ? 'You lose!' : 'Tie!'}
+                {result === 'win' ? 'so you win.' : result === 'lose' ? 'so you lose.' : "so it's a tie."}
               </span>
             </p>
           )}
@@ -198,19 +200,19 @@ export default function Bonus({ onComplete }: LevelProps) {
           {round.n === 1 && pick && !r1won && (
             <>
               <p className="text-sm">
-                Hint: Glitch's commitment is just <span className="font-mono">sha256(move)</span>. There are only 3 moves…
+                Glitch's commitment is just the hash of its move, and there are only three moves it could be, so try hashing them.
               </p>
               <button type="button" className="btn-primary" onClick={() => (setRound(newRound(1)), setPick(null), setMachineMatch(null))}>
-                Rematch ▶
+                Rematch
               </button>
             </>
           )}
 
           {r1won && (
             <>
-              <Done>🎉 There are only 3 possible moves, so you just hashed them all! A hash can't hide something that easy to guess.</Done>
+              <Done>There are only three possible moves, so you hashed all of them and found the one that matched, which shows a hash can't hide something that's easy to guess.</Done>
               <button type="button" className="btn-primary" onClick={() => (setRound(newRound(2)), setPick(null), setMachineMatch(null))}>
-                Round 2 ▶
+                Round 2
               </button>
             </>
           )}
@@ -228,20 +230,19 @@ export default function Bonus({ onComplete }: LevelProps) {
                   className="btn-mint btn-sm"
                   onClick={() => {
                     setVerified(sha256Hex(round.nonce + round.move) === round.commit)
-                    sfx.success()
                     celebrate()
                   }}
                 >
-                  ✔ Verify commitment
+                  Verify commitment
                 </button>
               ) : (
                 <>
                   <div className="font-mono text-xs break-all">
                     sha256(nonce + "{round.move}") = {sha256Hex(round.nonce + round.move)}
                   </div>
-                  <Done>✅ Matches the commitment. Glitch played fair! The nonce hid the move, and the hash proves it never changed.</Done>
+                  <Done>It matches the commitment, so Glitch played fair, the nonce kept the move hidden and the hash proves it never changed!</Done>
                   <button type="button" className="btn-primary" onClick={onComplete} autoFocus>
-                    Finish bonus ▶
+                    Finish bonus
                   </button>
                 </>
               )}
