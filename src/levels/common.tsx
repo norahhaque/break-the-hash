@@ -24,17 +24,17 @@ export function VaultDoor({ open }: { open: boolean }) {
           animate={open ? { scale: 1, rotate: [0, -10, 10, 0] } : { scale: 0 }}
           transition={{ delay: 0.4 }}
         >
-          <span className="block h-6 w-12 rounded-md bg-butter-300 border-2 border-butter-700/60 shadow-inner" />
+          <span className="block h-6 w-12 rounded-md bg-mustard border-2 border-ink" />
         </motion.span>
       </div>
       <motion.div
-        className="absolute inset-0 rounded-2xl border-4 border-peach-800 bg-peach-300 flex items-center justify-end pr-3"
+        className="absolute inset-0 rounded-2xl border-4 border-ink bg-mustard flex items-center justify-end pr-3"
         style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d' }}
         animate={open ? { rotateY: -75 } : { rotateY: 0 }}
         transition={{ type: 'spring', stiffness: 70, damping: 12 }}
       >
-        <div className="absolute inset-3 rounded-xl border-2 border-peach-600/50" />
-        <div className="h-5 w-5 rounded-full bg-butter-300 border-2 border-peach-800" />
+        <div className="absolute inset-3 rounded-xl border-[3px] border-ink/25" />
+        <div className="h-5 w-5 rounded-full bg-sage border-[3px] border-ink" />
       </motion.div>
     </div>
   )

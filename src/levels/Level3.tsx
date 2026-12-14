@@ -42,9 +42,9 @@ function Avalanche() {
   const hb = sha256Hex(clean(b))
   const d = bitDiff(ha, hb)
   return (
-    <section className="card" aria-label="Avalanche demo">
+    <section className="card-plain" aria-label="Avalanche demo">
       <h2 className="text-xl font-semibold mb-1">Avalanche demo</h2>
-      <p className="text-sm text-ink/70 mb-3">Change just one letter in either box and watch all 256 bits of the SHA-256 hash, the bits that come out different are orange.</p>
+      <p className="text-sm text-ink/70 mb-3">Change just one letter in either box and watch all 256 bits of the SHA-256 hash, the bits that come out different are pink.</p>
       <div className="grid grid-cols-2 gap-2 mb-3">
         <div>
           <label htmlFor={`${id}-a`} className="sr-only">
@@ -219,9 +219,9 @@ function Hunter({ onFound }: { onFound: (a: string, b: string, tries: number) =>
   }
   const clear = () =>
     draw((g) => {
-      g.fillStyle = '#f6f3ff'
+      g.fillStyle = '#F1F7FE'
       g.fillRect(0, 0, SIDE * CELL, SIDE * CELL)
-      g.fillStyle = '#ede7ff'
+      g.fillStyle = '#C2E1FC'
       for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) g.fillRect(x * CELL, y * CELL, CELL - 1, CELL - 1)
     })
   useEffect(clear, [])
@@ -244,7 +244,7 @@ function Hunter({ onFound }: { onFound: (a: string, b: string, tries: number) =>
         setLast({ w, h })
         if (prev !== undefined && prev !== w) {
           draw((g) => {
-            g.fillStyle = '#e0612c'
+            g.fillStyle = '#C2477F'
             g.fillRect((idx % SIDE) * CELL - 1, Math.floor(idx / SIDE) * CELL - 1, CELL + 1, CELL + 1)
           })
           setTries(n)
@@ -257,7 +257,7 @@ function Hunter({ onFound }: { onFound: (a: string, b: string, tries: number) =>
         }
         seen.set(h, w)
         draw((g) => {
-          g.fillStyle = '#1f9e74'
+          g.fillStyle = '#1D21B5'
           g.fillRect((idx % SIDE) * CELL, Math.floor(idx / SIDE) * CELL, CELL - 1, CELL - 1)
         })
       }

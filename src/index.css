@@ -5,48 +5,77 @@
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   body {
-    @apply font-body text-ink antialiased;
-    background:
-      radial-gradient(circle at 10% 0%, #ede7ff 0, transparent 40%),
-      radial-gradient(circle at 100% 30%, #dcf8ee 0, transparent 35%),
-      radial-gradient(circle at 0% 100%, #ffe9df 0, transparent 40%),
-      #fbf9ff;
+    @apply font-body text-white antialiased bg-royal;
     min-height: 100vh;
+    /* Jua and Titan One only come in one weight: never fake a bold version of them. */
+    font-synthesis: none;
   }
-  h1, h2, h3, h4 { @apply font-display; }
+  h1, h2, h3, h4 { @apply font-display font-normal; }
   :focus-visible {
-    outline: 3px solid #5b3fc4;
+    outline: 3px solid #F6CE7F;
     outline-offset: 3px;
     border-radius: 10px;
   }
+  ::selection { background: #F6CE7F; color: #111233; }
 }
 
 @layer components {
+  /* Buttons: flat sage pills with royal-blue, spaced-out capitals, like NEXT / GET STARTED on the slides. */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-2.5 font-display font-semibold text-base
-      shadow-chunky transition-[transform,box-shadow,background-color] duration-100 select-none
-      active:translate-y-[3px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-2.5 font-label font-bold uppercase
+      text-[15px] tracking-[0.16em] transition-[transform,background-color,filter] duration-100 select-none
+      active:translate-y-[2px] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0;
   }
-  .btn-primary { @apply btn bg-lav-700 text-white hover:bg-lav-500; }
-  .btn-mint { @apply btn bg-mint-600 text-white hover:bg-mint-800; }
-  .btn-peach { @apply btn bg-peach-600 text-white hover:bg-peach-800; }
-  .btn-soft { @apply btn bg-white text-ink border-2 border-lav-200 hover:bg-lav-50; }
-  .btn-sm { @apply px-3 py-1.5 text-sm rounded-xl; }
-  .card { @apply rounded-3xl bg-white/90 border-2 border-lav-100 shadow-soft p-4 sm:p-5; }
+  .btn-primary { @apply btn bg-sage text-royal hover:bg-sage-light; }
+  .btn-mint { @apply btn bg-sage text-royal hover:bg-sage-light; }
+  .btn-peach { @apply btn bg-pink text-royal-dark hover:bg-pink-light; }
+  .btn-soft { @apply btn bg-white text-royal border-[3px] border-ink hover:bg-sky-light; }
+  .btn-sm { @apply px-4 py-1.5 text-xs tracking-[0.14em]; }
+
+  /* The white card with the thick black outline and sky-blue lip, from the title slide. */
+  .card {
+    @apply relative rounded-[28px] bg-white text-ink border-[3.5px] border-ink p-4 sm:p-6;
+    box-shadow: inset 9px -9px 0 0 #C2E1FC;
+  }
+  .card-plain { @apply relative rounded-[24px] bg-white text-ink border-[3px] border-ink p-4 sm:p-5; }
+
   .input {
-    @apply w-full rounded-2xl border-2 border-lav-200 bg-white px-4 py-2.5 font-mono text-base text-ink
-      placeholder:text-ink/40 focus:border-lav-500 focus:outline-none focus-visible:outline-none focus:ring-4 focus:ring-lav-200;
+    @apply w-full rounded-2xl border-[3px] border-ink bg-white px-4 py-2.5 font-mono text-base text-ink
+      placeholder:text-ink/40 focus:outline-none focus-visible:outline-none focus:ring-4 focus:ring-sky;
   }
   .hash { @apply font-mono break-all; }
+
+  /* Plain text buttons inside white cards and dialogs. */
   .btn-ghost {
-    @apply inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-display font-semibold text-sm text-ink/70
-      hover:bg-white/70 hover:text-ink transition-colors;
+    @apply inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-display text-base text-ink/70
+      hover:bg-sky-light hover:text-ink transition-colors;
+  }
+  /* Text buttons sitting on the blue background (top bar). */
+  .btn-nav {
+    @apply inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-label font-bold uppercase text-xs tracking-[0.2em]
+      text-white/85 hover:text-mustard transition-colors;
   }
   .link-btn {
-    @apply inline-flex items-center gap-1.5 font-display font-semibold text-lav-700 underline-offset-4
-      hover:text-lav-900 hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed;
+    @apply inline-flex items-center gap-1.5 font-display text-royal underline-offset-4
+      hover:text-royal-dark hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed;
   }
   .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold; }
+
+  /* "GAME PRESENTATION" style eyebrow. */
+  .eyebrow { @apply font-label font-bold uppercase text-sm sm:text-base tracking-[0.35em] text-white; }
+
+  /* Huge white letters with a thick black outline, like the slide titles. */
+  .title-outline {
+    @apply font-title uppercase text-white leading-[1.02];
+    -webkit-text-stroke: 0.16em #111233;
+    paint-order: stroke fill;
+    letter-spacing: 0.01em;
+  }
+  .title-outline-sm {
+    @apply font-title uppercase text-white leading-[1.05];
+    -webkit-text-stroke: 0.14em #111233;
+    paint-order: stroke fill;
+  }
 }
 
 @keyframes spin-slow { to { transform: rotate(360deg); } }
@@ -56,6 +85,9 @@
 
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 .bob { animation: bob 2.6s ease-in-out infinite; }
+
+@keyframes drift { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-6px) rotate(calc(var(--r, 0deg) + 3deg)); } }
+.drift { animation: drift 7s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

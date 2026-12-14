@@ -36,7 +36,7 @@ export default function Level0({ onComplete }: LevelProps) {
         )}
       </Story>
 
-      <ChallengeCard type="preimage" title={<>The vault's password hash is <span className="font-mono text-peach-600">19</span>, can you get in?</>} done={solved}>
+      <ChallengeCard type="preimage" title={<>The vault's password hash is <span className="font-mono text-royal">19</span>, can you get in?</>} done={solved}>
         <div className="grid sm:grid-cols-[1fr_auto] gap-4 items-center">
           <div>
             {!solved ? (

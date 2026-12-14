@@ -13,11 +13,11 @@ interface Props {
 /** Nibble: a small round robot-blob with a visor face, antenna bulb and stubby arms. Original design. */
 export default function Nibble({ mood = 'happy', size = 96, glitch = false, className = '' }: Props) {
   const reduce = useReducedMotion()
-  const body = glitch ? '#3b2f5c' : '#c4b3fb'
-  const belly = glitch ? '#54447f' : '#ddd2ff'
-  const trim = glitch ? '#ff6fae' : '#5b3fc4'
-  const eye = glitch ? '#ff6fae' : '#8ee3c3'
-  const bulb = glitch ? '#ffe27a' : '#ffb898'
+  const body = glitch ? '#276076' : '#7DB7A2'
+  const belly = glitch ? '#3a7a92' : '#A9D2C3'
+  const trim = glitch ? '#F6B9D7' : '#111233'
+  const eye = glitch ? '#F6B9D7' : '#F6CE7F'
+  const bulb = glitch ? '#F6CE7F' : '#F6CE7F'
 
   const armsUp = mood === 'celebrating'
   const wave = mood === 'waving'
@@ -133,12 +133,12 @@ export default function Nibble({ mood = 'happy', size = 96, glitch = false, clas
       <ellipse cx="50" cy="58" rx="38" ry="35" fill={body} stroke={trim} strokeWidth="3" />
       <ellipse cx="50" cy="78" rx="20" ry="9" fill={belly} />
       {/* visor */}
-      <rect x="24" y="40" width="52" height="36" rx="18" fill="#2b2540" />
+      <rect x="24" y="40" width="52" height="36" rx="18" fill="#141893" stroke={trim} strokeWidth="2.5" />
       {eyes}
       {mouth}
       {/* cheeks */}
-      <circle cx="28" cy="70" r="4" fill="#ffb898" opacity="0.8" />
-      <circle cx="72" cy="70" r="4" fill="#ffb898" opacity="0.8" />
+      <circle cx="28" cy="70" r="4" fill="#F6B9D7" opacity="0.9" />
+      <circle cx="72" cy="70" r="4" fill="#F6B9D7" opacity="0.9" />
       {mood === 'thinking' && (
         <g fill={trim}>
           <circle cx="86" cy="26" r="3" />
@@ -146,7 +146,7 @@ export default function Nibble({ mood = 'happy', size = 96, glitch = false, clas
         </g>
       )}
       {mood === 'celebrating' && (
-        <g fill="#ffe27a">
+        <g fill="#F6CE7F" stroke="#111233" strokeWidth="1.2">
           <path d="M12 20 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" />
           <path d="M86 30 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" />
         </g>
@@ -179,8 +179,8 @@ export function Says({
         className="min-w-0"
         aria-live="polite"
       >
-        {glitch && <div className="text-xs font-bold uppercase tracking-[0.15em] text-[#d6337f]">Glitch</div>}
-        <div className="mt-0.5 text-base sm:text-[17px] leading-relaxed text-ink/85">{children}</div>
+        {glitch && <div className="text-xs font-bold uppercase tracking-[0.15em] text-peach-600">Glitch</div>}
+        <div className="mt-0.5 text-base sm:text-[17px] leading-relaxed">{children}</div>
       </motion.div>
     </div>
   )

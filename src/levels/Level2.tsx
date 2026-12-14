@@ -56,7 +56,7 @@ function Toolkit({ prefix, setPrefix, target, setTarget }: { prefix: string; set
   }
 
   return (
-    <section className="card border-mint-300" aria-label="Mod 29 Toolkit">
+    <section className="card-plain" aria-label="Mod 29 Toolkit">
       <h2 className="text-xl font-semibold mb-3">Mod 29 Toolkit</h2>
       <div className="grid md:grid-cols-2 gap-4">
         {/* equation helper */}

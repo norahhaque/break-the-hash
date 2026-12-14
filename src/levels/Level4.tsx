@@ -164,7 +164,7 @@ export default function Level4({ onComplete }: LevelProps) {
       </ChallengeCard>
 
       {/* Lookup table */}
-      <section className="card">
+      <section className="card-plain">
         <div className="flex flex-wrap items-center gap-2 justify-between mb-1">
           <h2 className="text-xl font-semibold">Common passwords</h2>
           <div className="flex gap-2">

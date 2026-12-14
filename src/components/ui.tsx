@@ -61,21 +61,21 @@ export function SlideOver({
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50">
-          <motion.div className="absolute inset-0 bg-ink/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.div className="absolute inset-0 bg-royal-dark/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.div
             ref={ref}
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby={id}
-            className="absolute right-0 top-0 h-full w-full sm:w-[34rem] bg-[#fbf9ff] shadow-2xl overflow-y-auto outline-none"
+            className="absolute right-0 top-0 h-full w-full sm:w-[34rem] bg-white text-ink border-l-[3.5px] border-ink shadow-2xl overflow-y-auto outline-none"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 380, damping: 36 }}
           >
-            <div className="sticky top-0 z-10 flex items-center justify-between bg-[#fbf9ff]/95 backdrop-blur px-5 py-3 border-b-2 border-lav-100">
-              <h2 id={id} className="text-xl font-semibold">
+            <div className="sticky top-0 z-10 flex items-center justify-between bg-white/95 backdrop-blur px-5 py-3 border-b-[3px] border-ink">
+              <h2 id={id} className="text-2xl">
                 {title}
               </h2>
               <button type="button" className="btn-ghost" onClick={onClose}>
@@ -108,7 +108,7 @@ export function Modal({
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <motion.div className="absolute inset-0 bg-ink/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.div className="absolute inset-0 bg-royal-dark/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.div
             ref={ref}
             tabIndex={-1}
@@ -122,7 +122,7 @@ export function Modal({
             transition={{ type: 'spring', stiffness: 420, damping: 30 }}
           >
             <div className="flex items-center justify-between mb-3">
-              <h2 id={id} className="text-xl font-semibold">
+              <h2 id={id} className="text-2xl">
                 {title}
               </h2>
               <button type="button" className="btn-ghost" onClick={onClose}>
@@ -200,10 +200,10 @@ export function useShake() {
   const shake = () => {
     controls.start(
       reduce
-        ? { boxShadow: ['0 0 0 0 rgba(224,97,44,0)', '0 0 0 6px rgba(224,97,44,0.35)', '0 0 0 0 rgba(224,97,44,0)'], transition: { duration: 0.6 } }
+        ? { boxShadow: ['0 0 0 0 rgba(194,71,127,0)', '0 0 0 6px rgba(194,71,127,0.35)', '0 0 0 0 rgba(194,71,127,0)'], transition: { duration: 0.6 } }
         : {
             x: [0, -10, 10, -8, 8, -4, 0],
-            boxShadow: ['0 0 0 0 rgba(224,97,44,0)', '0 0 0 6px rgba(224,97,44,0.35)', '0 0 0 0 rgba(224,97,44,0)'],
+            boxShadow: ['0 0 0 0 rgba(194,71,127,0)', '0 0 0 6px rgba(194,71,127,0.35)', '0 0 0 0 rgba(194,71,127,0)'],
             transition: { duration: 0.5 },
           },
     )
@@ -332,7 +332,7 @@ export function CountUp({ value, duration = 0.8, format }: { value: number; dura
 /* ---------------- Confetti ---------------- */
 export function celebrate() {
   if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-  const colors = ['#c4b3fb', '#8ee3c3', '#ffb898', '#ffe27a', '#5b3fc4']
+  const colors = ['#7DB7A2', '#F6CE7F', '#FFFFFF', '#F6B9D7', '#C2E1FC']
   confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 }, colors, scalar: 0.9 })
   setTimeout(() => confetti({ particleCount: 50, angle: 60, spread: 60, origin: { x: 0, y: 0.7 }, colors }), 180)
   setTimeout(() => confetti({ particleCount: 50, angle: 120, spread: 60, origin: { x: 1, y: 0.7 }, colors }), 260)

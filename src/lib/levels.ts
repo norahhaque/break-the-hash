@@ -108,12 +108,12 @@ export const CONCEPTS: Record<number, Concept> = {
 }
 
 export const SKINS: Record<number, MachineSkin> = {
-  0: { name: 'Doorbot Mk.0', body: '#ffd3bf', trim: '#e0612c', accent: '#fff7d6' },
-  1: { name: 'Adder Mk.1', body: '#ffefad', trim: '#c99a00', accent: '#ffffff' },
-  2: { name: 'Modulo Mk.2', body: '#b9f0dc', trim: '#1f9e74', accent: '#fff7d6', badge: 'mod 29' },
-  3: { name: 'Scrambler Mk.3', body: '#ddd2ff', trim: '#5b3fc4', accent: '#dcf8ee', extraGear: true, badge: '3 chars' },
-  4: { name: 'SHA-256 Pro', body: '#c4b3fb', trim: '#2e1f66', accent: '#ffe27a', extraGear: true, badge: '256-bit' },
-  5: { name: 'SHA-256 + Salt', body: '#ede7ff', trim: '#2e1f66', accent: '#8ee3c3', extraGear: true, badge: 'salted' },
+  0: { name: 'Doorbot Mk.0', body: '#F6CE7F', trim: '#111233', accent: '#FFFFFF' },
+  1: { name: 'Adder Mk.1', body: '#F6B9D7', trim: '#111233', accent: '#FFFFFF' },
+  2: { name: 'Modulo Mk.2', body: '#7DB7A2', trim: '#111233', accent: '#F6CE7F', badge: 'mod 29' },
+  3: { name: 'Scrambler Mk.3', body: '#C2E1FC', trim: '#111233', accent: '#F6CE7F', extraGear: true, badge: '3 chars' },
+  4: { name: 'SHA-256 Pro', body: '#857ACA', trim: '#111233', accent: '#F6CE7F', extraGear: true, badge: '256-bit' },
+  5: { name: 'SHA-256 + Salt', body: '#C2E1FC', trim: '#111233', accent: '#7DB7A2', extraGear: true, badge: 'salted' },
   6: { name: "Glitch's Committer", body: '#3b2f5c', trim: '#ff6fae', accent: '#8ee3c3', extraGear: true, badge: 'commit' },
 }
 

@@ -4,6 +4,7 @@ import { Hints, SlideOver, LegendContent } from './ui'
 import { LEVELS, type ChallengeType } from '../lib/levels'
 import { GLOSSARY, NOTES } from '../content/notes'
 import { Says, type Mood } from './Nibble'
+import { CheckDot } from './Stickers'
 
 export { Game, useGame, type GameCtx, type LevelProps } from './game'
 import { useGame } from './game'
@@ -27,7 +28,7 @@ export function FieldNotesBody({ levelId }: { levelId: number }) {
   ] as const
   return (
     <div>
-      <div role="tablist" aria-label="Learn more sections" className="flex gap-1 mb-4 bg-lav-100 rounded-2xl p-1">
+      <div role="tablist" aria-label="Learn more sections" className="flex gap-1 mb-4 bg-sky-light border-[3px] border-ink rounded-full p-1">
         {tabs.map(([k, label]) => (
           <button
             key={k}
@@ -35,8 +36,8 @@ export function FieldNotesBody({ levelId }: { levelId: number }) {
             aria-selected={tab === k}
             type="button"
             onClick={() => setTab(k)}
-            className={`flex-1 rounded-xl py-1.5 text-sm font-display font-semibold transition ${
-              tab === k ? 'bg-white shadow text-lav-900' : 'text-lav-900/70 hover:bg-white/50'
+            className={`flex-1 rounded-full py-1.5 text-[15px] font-display transition ${
+              tab === k ? 'bg-royal text-white' : 'text-royal hover:bg-white/70'
             }`}
           >
             {label}
@@ -46,8 +47,9 @@ export function FieldNotesBody({ levelId }: { levelId: number }) {
       {tab === 'notes' && (
         <div className="space-y-4">
           {SECTIONS.map(([k, title]) => (
-            <section key={k} className="rounded-2xl bg-white border-2 border-lav-100 p-4">
-              <h3 className="font-semibold text-lg mb-1.5">
+            <section key={k} className="rounded-2xl bg-white border-[3px] border-ink p-4">
+              <h3 className="flex items-center gap-2 text-xl mb-1.5">
+                <CheckDot />
                 {title}
               </h3>
               <div className="space-y-2 text-[15px] leading-relaxed">{n[k]}</div>
@@ -59,8 +61,8 @@ export function FieldNotesBody({ levelId }: { levelId: number }) {
       {tab === 'glossary' && (
         <dl className="space-y-2">
           {GLOSSARY.map(([t, d]) => (
-            <div key={t} className="rounded-xl bg-white border-2 border-lav-100 px-3 py-2">
-              <dt className="font-bold font-display">{t}</dt>
+            <div key={t} className="rounded-xl bg-white border-[3px] border-ink px-3 py-2">
+              <dt className="font-display text-lg text-royal">{t}</dt>
               <dd className="text-sm text-ink/80">{d}</dd>
             </div>
           ))}
@@ -99,34 +101,37 @@ export default function LevelShell({
       transition={{ type: 'spring', stiffness: 260, damping: 26 }}
       className="mx-auto max-w-6xl px-3 sm:px-5 pb-16"
     >
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4">
-        <h1 className="text-2xl sm:text-3xl font-bold mr-auto">
-          <span className="text-lav-500">{levelId === 6 ? 'Bonus' : `Level ${levelId}`}:</span> {meta.title}
-        </h1>
-        <button type="button" className="link-btn" onClick={() => setNotes(true)}>
-          Learn more
-        </button>
-        {demo && (
-          <button type="button" className="link-btn text-peach-600 hover:text-peach-800" onClick={onComplete}>
-            Skip
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-3 mb-6 mt-2">
+        <div className="mr-auto min-w-0">
+          <div className="eyebrow mb-2">{levelId === 6 ? 'Bonus' : `Level ${levelId}`}</div>
+          <h1 className="title-outline text-4xl sm:text-6xl">{meta.title}</h1>
+        </div>
+        <div className="flex items-center gap-3 pb-1">
+          <button type="button" className="btn-primary btn-sm" onClick={() => setNotes(true)}>
+            Learn more
           </button>
-        )}
+          {demo && (
+            <button type="button" className="btn-nav text-mustard" onClick={onComplete}>
+              Skip
+            </button>
+          )}
+        </div>
       </div>
 
       {machine ? (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] items-start">
-          <div className="space-y-4 min-w-0">{children}</div>
-          <aside className="space-y-4 lg:sticky lg:top-4 min-w-0">
-            {machine}
-            <div className="px-1">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] items-start">
+          <div className="card space-y-4 min-w-0">
+            {children}
+            <div className="pt-2">
               <Hints hints={hints} nudge={nudge} />
             </div>
-          </aside>
+          </div>
+          <aside className="space-y-4 lg:sticky lg:top-4 min-w-0">{machine}</aside>
         </div>
       ) : (
-        <div className="max-w-3xl space-y-4">
+        <div className="card max-w-3xl space-y-4">
           {children}
-          <div className="px-1">
+          <div className="pt-2">
             <Hints hints={hints} nudge={nudge} />
           </div>
         </div>
@@ -165,10 +170,10 @@ export function ChallengeCard({
       className="pt-4"
     >
       <div className="mb-4">
-        {done && <div className="text-xs font-bold uppercase tracking-[0.15em] text-mint-600">Solved</div>}
+        {done && <div className="flex items-center gap-1.5 font-label text-xs font-bold uppercase tracking-[0.2em] text-mint-600"><CheckDot size={18} />Solved</div>}
         <h2
-          className={`mt-1 leading-snug font-semibold transition-all ${
-            done ? 'text-lg text-ink/50' : 'text-xl sm:text-[1.4rem] text-ink'
+          className={`mt-1 leading-snug transition-all ${
+            done ? 'text-lg text-ink/50' : 'text-xl sm:text-2xl text-ink'
           }`}
         >
           {title}

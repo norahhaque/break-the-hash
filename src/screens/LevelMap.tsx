@@ -30,6 +30,8 @@ export default function LevelMap({ onOpen, onFinale }: { onOpen: (id: number) =>
 
   return (
     <main id="main" className="mx-auto max-w-xl px-4 pb-16">
+      <div className="eyebrow text-center mb-2">Level map</div>
+      <h1 className="title-outline text-5xl sm:text-6xl text-center mb-6">HashCorp</h1>
       <div className="card mb-4">
         <Says mood={done.includes(5) ? 'celebrating' : 'happy'}>
           {done.length === 0
@@ -47,8 +49,7 @@ export default function LevelMap({ onOpen, onFinale }: { onOpen: (id: number) =>
 
       <div className="relative w-full" style={{ aspectRatio: '100 / 160' }}>
         <svg viewBox="0 0 100 160" className="absolute inset-0 w-full h-full" aria-hidden preserveAspectRatio="none">
-          <path d={curve} fill="none" stroke="#ddd2ff" strokeWidth="5" strokeLinecap="round" />
-          <path d={curve} fill="none" stroke="#fff" strokeWidth="1.2" strokeDasharray="2 3" strokeLinecap="round" />
+          <path d={curve} fill="none" stroke="#fff" strokeWidth="1.3" strokeDasharray="3.2 3" strokeLinecap="round" />
         </svg>
         <ol className="absolute inset-0 list-none">
           {MAP_LEVELS.map((l, i) => {
@@ -71,21 +72,19 @@ export default function LevelMap({ onOpen, onFinale }: { onOpen: (id: number) =>
                   className={`relative flex flex-col items-center gap-1 disabled:cursor-not-allowed`}
                 >
                   <span
-                    className={`relative grid place-items-center rounded-full border-4 font-display font-bold text-xl sm:text-2xl shadow-chunky
+                    className={`relative grid place-items-center rounded-full font-title text-2xl sm:text-3xl
                       h-14 w-14 sm:h-20 sm:w-20 ${
                         !unlocked
-                          ? 'bg-gray-200 border-gray-300 text-gray-400'
+                          ? 'bg-royal-light border-[3px] border-dashed border-white/50 text-white/50'
                           : complete
-                            ? 'bg-mint-200 border-mint-600 text-mint-800'
-                            : l.id === 6
-                              ? 'bg-[#3b2f5c] border-[#ff6fae] text-white'
-                              : 'bg-white border-lav-500 text-lav-700'
+                            ? 'bg-mustard border-[3.5px] border-ink text-ink shadow-chunky'
+                            : 'bg-sage border-[3.5px] border-ink text-royal shadow-chunky'
                       }`}
                   >
                     {l.id === 6 ? 'B' : l.id}
                     {isNext && (
                       <motion.span
-                        className="absolute inset-0 rounded-full border-4 border-lav-500"
+                        className="absolute -inset-1 rounded-full border-4 border-mustard"
                         animate={{ scale: [1, 1.3], opacity: [0.7, 0] }}
                         transition={{ repeat: Infinity, duration: 1.4 }}
                         aria-hidden
@@ -93,8 +92,8 @@ export default function LevelMap({ onOpen, onFinale }: { onOpen: (id: number) =>
                     )}
                   </span>
                   <span
-                    className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs sm:text-sm font-display font-semibold ${
-                      unlocked ? 'bg-white/90 text-ink' : 'bg-white/60 text-ink/60'
+                    className={`whitespace-nowrap rounded-full bg-royal px-2 text-sm sm:text-lg font-display ${
+                      unlocked ? 'text-white' : 'text-white/50'
                     }`}
                   >
                     {l.title}

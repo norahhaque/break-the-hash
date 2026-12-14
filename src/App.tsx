@@ -13,6 +13,7 @@ import Level2 from './levels/Level2'
 import Level3 from './levels/Level3'
 import Level4 from './levels/Level4'
 import Level5 from './levels/Level5'
+import { Backdrop } from './components/Stickers'
 
 type Screen =
   | { kind: 'title' }
@@ -96,37 +97,38 @@ export default function App() {
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] btn-primary">
           Skip to content
         </a>
+        <Backdrop layout={screen.kind === 'level' ? 'level' : screen.kind} />
         {screen.kind !== 'title' && (
-          <header className="mx-auto max-w-6xl px-3 sm:px-5 py-3 flex items-center gap-2">
-            <button type="button" onClick={() => go({ kind: 'map' })} className="font-display font-bold text-lg sm:text-xl text-lav-900 mr-auto rounded-xl px-1">
-              Break the <span className="text-peach-600">#</span>Hash
-              {demo && <span className="ml-2 text-xs font-bold uppercase tracking-wider text-peach-600 align-middle">demo</span>}
+          <header className="relative z-10 mx-auto max-w-6xl px-3 sm:px-5 py-4 flex items-center gap-1 sm:gap-2">
+            <button type="button" onClick={() => go({ kind: 'map' })} className="title-outline-sm text-xl sm:text-2xl mr-auto rounded-xl px-1 tracking-wide">
+              Break the Hash
+              {demo && <span className="ml-2 font-label text-[10px] tracking-[0.2em] text-mustard align-middle [-webkit-text-stroke:0]">demo</span>}
             </button>
             {screen.kind !== 'map' && (
-              <button type="button" className="btn-ghost" onClick={() => go({ kind: 'map' })}>
+              <button type="button" className="btn-nav" onClick={() => go({ kind: 'map' })}>
                 Map
               </button>
             )}
-            <button type="button" className="btn-ghost" onClick={() => setLegend(true)} aria-label="Challenge types legend">
+            <button type="button" className="btn-nav" onClick={() => setLegend(true)} aria-label="Challenge types legend">
               ?
             </button>
-            <button type="button" className="btn-ghost" onClick={() => setSettings(true)}>
+            <button type="button" className="btn-nav" onClick={() => setSettings(true)}>
               Settings
             </button>
           </header>
         )}
 
         {/* No exit animation: waiting for the old screen to fade out could get stuck and leave a blank page. */}
-        <motion.div key={key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
+        <motion.div key={key} className="relative z-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
           {body}
         </motion.div>
 
         {screen.kind === 'title' && (
-          <div className="fixed top-3 right-3 flex gap-2">
-            <button type="button" className="btn-ghost" onClick={() => setLegend(true)} aria-label="Challenge types legend">
+          <div className="fixed top-3 right-3 z-20 flex gap-1 rounded-full bg-royal px-2">
+            <button type="button" className="btn-nav" onClick={() => setLegend(true)} aria-label="Challenge types legend">
               ?
             </button>
-            <button type="button" className="btn-ghost" onClick={() => setSettings(true)}>
+            <button type="button" className="btn-nav" onClick={() => setSettings(true)}>
               Settings
             </button>
           </div>

@@ -95,7 +95,7 @@ export default function HashMachine({
   return (
     <section className="card relative overflow-hidden" aria-label="Hash Machine">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="font-display font-semibold text-lg flex items-center gap-2">
+        <h3 className="font-display text-xl flex items-center gap-2">
           Hash Machine
         </h3>
       </div>
@@ -162,9 +162,9 @@ export default function HashMachine({
               </svg>
             </div>
             <div className="flex flex-col items-center gap-1">
-              <span className="h-3 w-3 rounded-full border-2" style={{ borderColor: skin.trim, background: busy ? '#ffe27a' : has ? '#8ee3c3' : '#fff' }} />
+              <span className="h-3 w-3 rounded-full border-2" style={{ borderColor: skin.trim, background: busy ? '#F6CE7F' : has ? '#7DB7A2' : '#fff' }} />
               {skin.badge && (
-                <span className="text-[10px] font-bold font-mono px-1 rounded" style={{ background: skin.accent, color: '#2b2540' }}>
+                <span className="text-[10px] font-bold font-mono px-1 rounded" style={{ background: skin.accent, color: '#111233' }}>
                   {skin.badge}
                 </span>
               )}
